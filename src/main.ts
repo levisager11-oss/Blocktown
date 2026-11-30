@@ -275,7 +275,12 @@ class Game implements GameApi, ToolHost, MenuHost {
   }
 }
 
-const game = new Game();
-(window as unknown as { blocktown: Game }).blocktown = game;
-// Shown in the title of the page while a city is open.
-setInterval(() => { document.title = game.playing ? `${game.city.name} · ${t("game.name")}` : t("game.name"); }, 2000);
+if (new URLSearchParams(location.search).get("record") === "1") {
+  // Recording mode for promo videos: a city with no interface (see record.ts).
+  void import("./record").then((m) => m.startRecording());
+} else {
+  const game = new Game();
+  (window as unknown as { blocktown: Game }).blocktown = game;
+  // Shown in the title of the page while a city is open.
+  setInterval(() => { document.title = game.playing ? `${game.city.name} · ${t("game.name")}` : t("game.name"); }, 2000);
+}
