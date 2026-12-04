@@ -324,7 +324,7 @@ export function budget(city: City) {
   if (city.money < 0) {
     city.count.broke = (city.count.broke ?? 0) + 1;
     if (city.count.broke === 1) city.emit("note.broke", "bad");
-    if (city.mode === "hard" && city.money < -25000 && !city.over) { city.over = true; city.emit("note.bankrupt", "bad"); }
+    if (city.mode === "hard" && city.money < -25000 && !city.over) { city.over = true; city.emit("note.bankrupt", "bad"); city.onEvent("bankrupt"); }
   } else city.count.broke = 0;
 }
 

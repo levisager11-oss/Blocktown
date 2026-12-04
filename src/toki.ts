@@ -1,7 +1,7 @@
 // The link to Toki, the game site Blocktown runs on: high scores and achievements. Outside Toki these do nothing.
 import meta from "../toki.json";
 
-interface TokiApi { score?: (points: number, board?: string) => void; achievement?: (id: string) => void }
+interface TokiApi { score?: (points: number, board?: string) => void; achievement?: (id: string) => void; event?: (name: string) => void }
 const api = (): TokiApi | undefined => (window as unknown as { toki?: TokiApi }).toki;
 
 export const insideToki = (() => { try { return window.parent !== window; } catch { return true; } })();
@@ -25,6 +25,11 @@ export function sendScore(board: string, value: number) {
   const toki = api();
   if (!toki?.score) return;
   if (board) toki.score(value, board); else toki.score(value);
+}
+
+/** A moment for the game's stats page on Toki (counted once per player and day). */
+export function sendEvent(name: string) {
+  api()?.event?.(name);
 }
 
 export function sendAchievement(id: string) {

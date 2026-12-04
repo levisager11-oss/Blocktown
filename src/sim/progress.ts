@@ -52,6 +52,7 @@ export function progress(city: City) {
   while (city.milestone < MILESTONES.length - 1 && st.pop >= MILESTONES[city.milestone + 1]) {
     city.milestone++;
     city.reached[city.milestone] = city.hours;
+    city.onEvent("level-" + city.milestone);
     if (!city.chill) {
       city.money += MILESTONE_REWARD[city.milestone];
       city.emit("note.milestone", "good", { n: city.milestone, reward: MILESTONE_REWARD[city.milestone] });

@@ -102,6 +102,7 @@ export class City {
   rising = new Set<Lot>();
   onAchievement: (id: string) => void = () => {};
   onScore: (board: string, value: number) => void = () => {};
+  onEvent: (name: string) => void = () => {};
 
   private acc = 0;
   private ticks = 0;
