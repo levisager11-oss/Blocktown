@@ -9,7 +9,7 @@ import type { MapSize } from "./sim/defs";
 import type { Lot } from "./sim/lots";
 import type { RSeg } from "./sim/roads";
 import { deleteCity, freeSlot, loadCity, saveCity } from "./sim/save";
-import { achievementInfo, insideToki, sendAchievement, sendScore } from "./toki";
+import { achievementInfo, insideToki, sendAchievement, sendEvent, sendScore } from "./toki";
 import { browserLang, setLang, t } from "./ui/i18n";
 import { Menu, MenuHost } from "./ui/menu";
 import { GameApi, Settings, UI } from "./ui/ui";
@@ -86,6 +86,7 @@ class Game implements GameApi, ToolHost, MenuHost {
       }
     };
     city.onScore = (board, value) => sendScore(board, value);
+    city.onEvent = (name) => sendEvent(name);
     this.view.setCity(city);
     this.tools.set({ t: "inspect" });
     this.ui.rebuild();
@@ -107,6 +108,7 @@ class Game implements GameApi, ToolHost, MenuHost {
     const slot = freeSlot();
     if (!slot) { this.menu.show("load"); return; }
     this.attach(new City(opts), slot);
+    sendEvent("city-founded");
     // Start the view at the highway, where the first road will go.
     const segs = [...this.city.roads.segs.values()];
     const mid = segs[Math.floor(segs.length / 2)];
