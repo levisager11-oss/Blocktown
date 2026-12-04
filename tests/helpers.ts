@@ -121,3 +121,17 @@ export function addWater(city: City, from: { x: number; z: number }): boolean {
   const outlet = has(Kind.Outlet) || placeNear(city, Kind.Outlet, ex, ez);
   return pump && outlet;
 }
+
+/** Makes Math.random repeat the same numbers for a given seed (mulberry32), so a long simulated run comes out the same every time. Returns a function that puts the real Math.random back. */
+export function seedRandom(seed: number): () => void {
+  const real = Math.random;
+  let s = seed >>> 0;
+  Math.random = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  return () => { Math.random = real; };
+}
