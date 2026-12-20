@@ -120,12 +120,11 @@ export class Menu {
             pick<MapSize>(["small", "medium", "large"], d.size, (s) => t("size." + s), (s) => { d.size = s; host.preview(d.seed, d.size); }, "sizes")),
           h("label", { class: "field" }, h("span", null, t("new.seed")),
             h("div", { class: "seed" }, seed, h("button", { onclick: () => { host.click(); d.seed = Math.floor(Math.random() * 900000) + 100000; host.preview(d.seed, d.size); this.draw(); } }, icon("dice"), t("new.roll"))),
-            h("small", null, t("new.seedHint")))),
+            h("small", null, t("new.seedHint"))),
+          d.mode === "chill" ? null : this.guideToggle()),
         h("div", { class: "col" },
           h("div", { class: "field" }, h("span", null, t("new.mode")),
-            pick<Mode>(["chill", "normal", "hard"], d.mode, (m) => h("span", null, h("b", null, icon(MODE_ICON[m], "mode-ic"), t("mode." + m)), h("small", null, t("mode." + m + ".d"))), (m) => { d.mode = m; }, "modes")),
-          d.mode === "chill" ? null : h("div", { class: "field" }, h("span", null, t("new.guide")),
-            pick<"on" | "off">(["on", "off"], d.guide ? "on" : "off", (g) => t(g === "on" ? "new.guideOn" : "new.guideOff"), (g) => { d.guide = g === "on"; }, "sizes")))),
+            pick<Mode>(["chill", "normal", "hard"], d.mode, (m) => h("span", null, h("b", null, icon(MODE_ICON[m], "mode-ic"), t("mode." + m)), h("small", null, t("mode." + m + ".d"))), (m) => { d.mode = m; }, "modes")))),
       h("div", { class: "row" },
         this.button(t("new.start"), () => host.startNew({ name: d.name.trim() || NAMES[0], mode: d.mode, size: d.size, seed: d.seed }, d.guide && d.mode !== "chill"), "primary"),
         this.button(t("ui.back"), () => this.show("main")))));
@@ -183,6 +182,8 @@ export class Menu {
       h("div", { class: "row" },
         S.next && !S.loading ? this.button(t("toki.more"), () => this.loadShared(S.list, false)) : null,
         this.button(t("ui.back"), () => this.show("main")))));
+    // Keep the buttons of the city just opened in sight.
+    this.el.querySelector(".c-card.open .c-act")?.scrollIntoView({ block: "nearest" });
   }
 
   private drawPublish() {
@@ -208,6 +209,14 @@ export class Menu {
       h("div", { class: "row" },
         this.button(P.busy ? t("toki.publishing") : t("toki.publish"), go, "primary" + (P.busy ? " busy" : ""), "upload"),
         this.button(t("ui.back"), () => this.show("main")))));
+  }
+
+  /** Whether the new city starts with the guided first steps (not in chill mode). */
+  private guideToggle(): HTMLElement {
+    const d = this.draft;
+    const input = h("input", { type: "checkbox", checked: d.guide, "aria-label": t("new.guideOn") });
+    input.addEventListener("change", () => { d.guide = input.checked; this.host.click(); });
+    return h("label", { class: "toggle guide-toggle" }, h("span", null, t("new.guideOn")), input);
   }
 
   private drawLoad() {

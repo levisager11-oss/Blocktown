@@ -202,7 +202,8 @@ export class UI {
 
   toolChanged() {
     const tool = this.game.tools.tool;
-    if (tool.t === "inspect" && this.cat !== "views" && this.cat !== "inspect") this.cat = "inspect";
+    // Landmarks stay open even before the first one unlocks, so the player sees what is coming.
+    if (tool.t === "inspect" && this.cat !== "views" && this.cat !== "inspect" && this.cat !== "landmarks") this.cat = "inspect";
     this.refreshTools();
   }
 
