@@ -29,6 +29,9 @@ export interface MenuHost {
   shareState: ShareState;
   /** Has the player finished (or skipped) the guide once? */
   guided: boolean;
+  /** Should the menu offer the guided town once (to players who had cities before it came)? */
+  offerGuide: boolean;
+  answerOffer(yes: boolean): void;
   remove(slot: number): void;
   save(): void;
   preview(seed: number, size: MapSize): void;
@@ -91,8 +94,16 @@ export class Menu {
     items.push(this.button(t("menu.options"), () => host.openPanel("options"), "", "settings"));
     items.push(this.button(t("menu.help"), () => host.openPanel("help"), "", "book"));
     if (document.fullscreenEnabled) items.push(this.button(t("menu.fullscreen"), () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen().catch(() => {}); }, "", "maximize"));
+    // Once, for players who already had cities when the guided town came: try it or not, then never again.
+    const offer = !host.playing && slots.length && host.offerGuide
+      ? h("div", { class: "offer" }, h("b", null, icon("sparkles"), t("offer.title")), h("p", null, t("offer.text")),
+        h("div", { class: "row" },
+          h("button", { class: "primary", onclick: () => { host.click(); host.answerOffer(true); } }, t("offer.try")),
+          h("button", { onclick: () => { host.click(); host.answerOffer(false); } }, t("offer.no"))))
+      : null;
     fill(this.el, h("div", { class: "menu-card main" },
       h("div", { class: "logo" }, h("span", { class: "blocks" }, h("i"), h("i"), h("i")), h("div", null, h("h1", null, t("game.name")), h("p", null, t("game.tagline")))),
+      offer,
       h("div", { class: "menu-list" }, ...items)));
   }
 

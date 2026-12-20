@@ -249,4 +249,6 @@ export const en: Record<string, string> = {
   "err.name": "That name is not allowed. Please pick another one.", "err.gone": "This city has been taken down.",
   "err.busy": "Toki is busy. Try again in a moment.", "err.error": "Something went wrong. Please try again.", "err.broken": "This city could not be opened.",
   "help.landmarks": "Landmarks and goals", "help.landmarks.t": "Growing cities unlock six landmarks, one of each: a monument, an arena, a harbour, a stadium, a sky tower and an airport. They bring tourists and money, raise land value, and the arena and stadium hold matches that fill the roads. City goals (the target at the top) show what to aim for next.",
+  "offer.title": "New: a guided first town", "offer.text": "Try it? A short tour with a reward for every step. Your cities stay as they are.",
+  "offer.try": "Try it", "offer.no": "No thanks",
 };

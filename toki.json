@@ -6,16 +6,10 @@
   "controls": "Mouse: left drag moves, right drag turns, wheel zooms. Touch: one finger moves or builds, two fingers move, zoom and turn. Keys: W A S D, Q E, Space to pause.",
   "category": "strategy",
   "engine": "Three.js",
-  "version": "2.0",
-  "update_title": "Landmarks, city goals and your first town",
+  "version": "2.0.1",
+  "update_title": "Try the guided first town",
   "notes": [
-    "New here? Tap Start building: a short guided first town shows you streets, homes, power, jobs and water, with a reward for every step",
-    "Your first houses now go up in seconds",
-    "Six landmarks to unlock as your city grows: a monument, an arena, a harbour, a stadium, a sky tower and an airport",
-    "Landmarks bring tourists and raise the land value around them; the arena and the stadium hold matches that fill the roads and cheer up the whole city",
-    "City goals (the target at the top) show what to aim for next, each with a reward",
-    "Publish your city on Toki, visit other players' cities and build on your own copy",
-    "Three new achievements and a new high-score list for the most tourists in a day"
+    "Already building here? The menu now offers you the new guided first town once: a short tour with a reward for every step, and your cities stay as they are"
   ],
   "cover_image": "cover.jpg",
   "screenshots": ["shots/1.jpg", "shots/2.jpg", "shots/3.jpg"],
