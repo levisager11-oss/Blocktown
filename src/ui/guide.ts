@@ -69,9 +69,13 @@ export class GuideCard {
   private enter(first: boolean) {
     const step = guideStep(this.ui.city);
     if (!step) return;
-    if (this.pressed) { this.later = () => { if (guideStep(this.ui.city) === step) this.choose(step); }; }
-    else this.choose(step);
-    if (first || step === "road") this.look(step);
+    // Steps with marks on the map also move the camera to them.
+    const go = () => {
+      if (guideStep(this.ui.city) !== step) return;
+      this.choose(step);
+      if (first || step === "road" || step === "power" || step === "street") this.look(step);
+    };
+    if (this.pressed) this.later = go; else go();
     if (step === "hamlet" && this.ui.game.speed === 1) this.ui.game.setSpeed(2);
   }
 

@@ -108,7 +108,8 @@ export function guidePlan(city: City): GuidePlan | null {
   return best;
 }
 
-/** A free spot beside the player's streets for the first power plant, near the suggested one. Never on a house. */
+/** A spot beside the player's streets for the first power plant, near the suggested one: on free land if there is
+ * any, else on a zoned plot, and only if the street is full on a house (the turbine then takes its place). */
 export function guidePowerSpot(city: City, plan: GuidePlan | null): Box | null {
   const segs = [...city.roads.segs.values()].filter((s) => !s.fixed);
   const p = { x: 0, y: 0, z: 0, dx: 0, dz: 0 };
@@ -120,9 +121,8 @@ export function guidePowerSpot(city: City, plan: GuidePlan | null): Box | null {
       for (const side of [1, -1]) {
         const x = p.x - p.dz * side * (LOT_D * 0.9), z = p.z + p.dx * side * (LOT_D * 0.9);
         const spot = city.placement(Kind.Wind, x, z);
-        if (!spot.ok || !spot.box || spot.clears.some((l) => l.kind)) continue;
-        // Rather on land nobody zoned.
-        const d = (want ? Math.hypot(spot.box.x - want.x, spot.box.z - want.z) : s) + spot.clears.filter((l) => l.zone).length * 150;
+        if (!spot.ok || !spot.box) continue;
+        const d = (want ? Math.hypot(spot.box.x - want.x, spot.box.z - want.z) : s) + spot.clears.filter((l) => l.zone).length * 150 + spot.clears.filter((l) => l.kind).length * 3000;
         if (d < bd) { bd = d; best = spot.box; }
       }
     }
