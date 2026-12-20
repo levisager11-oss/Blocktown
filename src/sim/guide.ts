@@ -2,6 +2,7 @@
 // before the player is let loose. city.guide is the step the player is on, or -1 when there is no guide.
 import { Kind, LOT_D, Road, Zone } from "./defs";
 import type { City } from "./city";
+import type { Box } from "./geom";
 import { hasKind } from "./landmarks";
 import type { Anchor } from "./roads";
 
@@ -107,23 +108,22 @@ export function guidePlan(city: City): GuidePlan | null {
   return best;
 }
 
-/** A free spot beside the player's streets for the first power plant, near the suggested one. */
-export function guidePowerSpot(city: City, plan: GuidePlan | null): { x: number; z: number } | null {
+/** A free spot beside the player's streets for the first power plant, near the suggested one. Never on a house. */
+export function guidePowerSpot(city: City, plan: GuidePlan | null): Box | null {
   const segs = [...city.roads.segs.values()].filter((s) => !s.fixed);
   const p = { x: 0, y: 0, z: 0, dx: 0, dz: 0 };
-  let best: { x: number; z: number } | null = null, bd = Infinity;
+  let best: Box | null = null, bd = Infinity;
   const want = plan ? { x: plan.ax + (plan.bx - plan.ax) * 0.35, z: plan.az + (plan.bz - plan.az) * 0.35 } : null;
   for (const seg of segs) {
-    for (let s = 10; s < seg.len - 6; s += 12) {
+    for (let s = 4; s < seg.len; s += 8) {
       city.roads.pos(seg, s, p);
       for (const side of [1, -1]) {
         const x = p.x - p.dz * side * (LOT_D * 0.9), z = p.z + p.dx * side * (LOT_D * 0.9);
         const spot = city.placement(Kind.Wind, x, z);
-        if (!spot.ok || !spot.box) continue;
-        // Rather on a plot nobody zoned.
-        if (spot.clears.some((l) => l.zone)) continue;
-        const d = want ? Math.hypot(spot.box.x - want.x, spot.box.z - want.z) : s;
-        if (d < bd) { bd = d; best = { x: spot.box.x, z: spot.box.z }; }
+        if (!spot.ok || !spot.box || spot.clears.some((l) => l.kind)) continue;
+        // Rather on land nobody zoned.
+        const d = (want ? Math.hypot(spot.box.x - want.x, spot.box.z - want.z) : s) + spot.clears.filter((l) => l.zone).length * 150;
+        if (d < bd) { bd = d; best = spot.box; }
       }
     }
   }

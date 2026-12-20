@@ -1,5 +1,7 @@
 // The panels that slide in at the side: money, the city in numbers, bus and metro, a building's details, options, help.
-import { BUDGET_CATS, BUS, CAT_UNLOCK, FEATURE_UNLOCK, LOANS, MILESTONES, MILESTONE_REWARD, PLACE, PLACE_BY_KIND, RAW_NAMES, ROADS, ZONES, Zone } from "../sim/defs";
+import { BUDGET_CATS, BUS, CAT_UNLOCK, FEATURE_UNLOCK, LANDMARKS, LOANS, MILESTONES, MILESTONE_REWARD, PLACE, PLACE_BY_KIND, RAW_NAMES, ROADS, ZONES, Zone } from "../sim/defs";
+import { GOALS, activeGoals, goalDone, goalLocked, goalProgress } from "../sim/goals";
+import { hasKind, touristsOf } from "../sim/landmarks";
 import { growBlock } from "../sim/economy";
 import { Lot, isPlaced, isZoned } from "../sim/lots";
 import { scoreParts } from "../sim/progress";
@@ -10,7 +12,7 @@ import type { UI } from "./ui";
 import { milestoneName } from "./ui";
 import { BUILDING_ICON, CAT_COLOR, ZONE_ICON, icon, tile } from "./icons";
 
-type PanelName = "" | "budget" | "city" | "transit" | "inspect" | "options" | "help";
+type PanelName = "" | "budget" | "city" | "transit" | "inspect" | "options" | "help" | "goals";
 const hex = (c: number) => "#" + c.toString(16).padStart(6, "0");
 
 export class Panels {
@@ -60,6 +62,7 @@ export class Panels {
     else if (this.current === "transit") { title = t("panel.transit"); content = this.transit(); }
     else if (this.current === "options") { title = t("panel.options"); content = this.options(); }
     else if (this.current === "help") { title = t("panel.help"); content = this.help(); }
+    else if (this.current === "goals") { title = t("panel.goals"); content = this.goals(); ticon = icon("target", "ptitle-ic"); }
     else if (this.current === "inspect") {
       const r = this.inspect();
       if (!r) { this.close(); return; }
@@ -125,6 +128,31 @@ export class Panels {
       });
     }
     out.push(this.section(t("budget.loans"), ...loans));
+    return out;
+  }
+
+  // ------------------------------------------------------------------ goals and landmarks
+
+  private goals(): HTMLElement[] {
+    const city = this.city, st = city.stats, out: HTMLElement[] = [];
+    const done = GOALS.filter((g) => goalDone(city, g)).length;
+    const list = activeGoals(city);
+    out.push(this.section(t("goals.active"),
+      ...(list.length ? list.map((g) => {
+        const locked = goalLocked(city, g), p = goalProgress(city, g);
+        return h("div", { class: "goal" + (locked >= 0 ? " locked" : "") },
+          h("div", { class: "row" }, h("span", null, t("goal." + g.id, { n: g.need })), city.chill ? null : h("b", { class: "gold" }, money(g.reward))),
+          locked >= 0 ? h("small", { class: "dim" }, t("goals.locked", { name: milestoneName(locked) })) : h("div", { class: "track" }, h("i", { style: { width: Math.round(p * 100) + "%" } })));
+      }) : [h("p", { class: "note" }, t("goals.all"))]),
+      h("p", { class: "note" }, t("goals.count", { n: done, all: GOALS.length }))));
+    out.push(this.section(t("goals.landmarks"), ...LANDMARKS.map((def) => {
+      const built = hasKind(city, def.kind), open = city.unlocked(def.unlock);
+      return h("div", { class: "lm-row" + (built ? " built" : "") }, tile(BUILDING_ICON[def.key] ?? "landmark", built ? CAT_COLOR.landmarks : "#4b5565"),
+        h("span", null, t("b." + def.key)), h("small", null, built ? t("lm.built") : open ? t("lm.ready") : t("goals.locked", { name: milestoneName(def.unlock) })));
+    })));
+    if (st.tourists > 0 || city.best.touristsDay) {
+      out.push(this.section(t("goals.tourists"), this.row(t("goals.touristsNow", { n: num(st.tourists) }), ""), this.row(t("goals.touristsBest", { n: num(city.best.touristsDay ?? 0) }), "")));
+    }
     return out;
   }
 
@@ -295,6 +323,20 @@ export class Panels {
       if (def.seats) out.push(this.row(t("stat.seats"), num(def.seats * works)));
       if (def.beds) out.push(this.row(t("stat.beds"), num(def.beds * works)));
       if (def.jobs) out.push(this.row(t("stat.jobs"), num(def.jobs)));
+      if (def.landmark && def.tourists) out.push(this.row(t("goals.tourists"), t("goals.touristsNow", { n: num(touristsOf(city, def, lot)) })));
+      if (def.prestige) out.push(h("p", { class: "note" }, t("lm.value")));
+      if (def.venue) {
+        const ev = city.happening;
+        if (ev && ev.lot === lot.id) out.push(h("p", { class: "good-note" }, t("lm.matchNow", { n: num(ev.crowd) })));
+        else {
+          // The next day (counted from 1 on screen) with a match, at its hour.
+          let day = city.day;
+          if (city.hour >= def.venue.start) day++;
+          while ((day + 1) % def.venue.every !== 0) day++;
+          out.push(this.row(t("lm.nextMatch", { day: (day % 24) + 1, hour: def.venue.start }), ""));
+        }
+        out.push(this.row(t("lm.matches"), num(city.count.matches ?? 0)));
+      }
       if (!city.chill) out.push(this.row(t("stat.upkeep"), money(def.upkeep * city.budget[def.cat]) + " " + t("ui.perDay")));
     } else return null;
     out.push(h("button", { class: "danger", onclick: () => {
@@ -337,7 +379,7 @@ export class Panels {
     return [
       sec("help.camera", touch ? "help.camera.touch" : "help.camera.mouse"),
       sec("help.roads", "help.roads.t"), sec("help.zones", "help.zones.t"), sec("help.services", "help.services.t"),
-      sec("help.traffic", "help.traffic.t"), sec("help.money", "help.money.t"),
+      sec("help.traffic", "help.traffic.t"), sec("help.money", "help.money.t"), sec("help.landmarks", "help.landmarks.t"),
       this.section(t("help.modes"), ...(["chill", "normal", "hard"] as const).map((m) => h("p", null, h("b", null, t("mode." + m) + ": "), t("mode." + m + ".d")))),
       touch ? null : sec("help.keys", "help.keys.t"),
     ].filter((e): e is HTMLElement => !!e);

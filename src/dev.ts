@@ -1,5 +1,5 @@
 // A page for looking at the view while developing: builds a test town and shows it.
-import { Kind } from "./sim/defs";
+import { Kind, LANDMARKS } from "./sim/defs";
 import { View } from "./render/view";
 import { Bot } from "../tests/bot";
 import { addWater, buildTown, newCity, placeNear, run, zoneAll } from "../tests/helpers";
@@ -22,6 +22,18 @@ if (q.get("bot")) {
   addWater(city, origin);
   for (const k of [Kind.School, Kind.Park, Kind.Police, Kind.Fire, Kind.Clinic, Kind.Wind, Kind.BigPark, Kind.Tower]) placeNear(city, k, origin.x + 100, origin.z + 60);
   run(city, Number(q.get("days") ?? 6));
+}
+if (q.get("landmarks")) {
+  // A row of every landmark on open land, only to look at their models (they stand there without a road).
+  let x = Number(q.get("lx") ?? origin.x - 150);
+  const z = Number(q.get("lz") ?? origin.z - 150);
+  LANDMARKS.forEach((def, i) => {
+    const lot = city.lots.add({ x: x + def.w / 2, z, ang: 0, w: def.w, d: def.d }, 0, 0, true);
+    lot.kind = def.kind; lot.level = 1; lot.built = 1; lot.variant = i * 37;
+    x += def.w + 12;
+  });
+  city.look++; city.footprint++;
+  origin = { x: (Number(q.get("lx") ?? origin.x - 150) + x) / 2 - 80, z: z - 60 };
 }
 const canvas = document.getElementById("view") as HTMLCanvasElement;
 const view = new View(canvas, false);

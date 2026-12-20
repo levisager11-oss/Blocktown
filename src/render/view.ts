@@ -6,7 +6,7 @@ import { clamp, lerp, smoothstep } from "../sim/util";
 import { Cars, Flames, Sky } from "./fx";
 import { Land } from "./land";
 import { LotsMesh } from "./lotsMesh";
-import { InfoLayer, InfoView, Preview } from "./overlay";
+import { GuideMarks, InfoLayer, InfoView, Preview } from "./overlay";
 import { RoadsMesh } from "./roadsMesh";
 
 export type QualityLevel = "low" | "medium" | "high";
@@ -30,6 +30,7 @@ export class View {
   /** 0 by day, 1 in the dark: windows and street lights follow it. */
   night = 0;
   preview = new Preview();
+  guide = new GuideMarks();
   quality: QualityLevel = "medium";
 
   private sun = new THREE.DirectionalLight(0xffffff, 2.6);
@@ -60,7 +61,7 @@ export class View {
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0005;
     this.sun.shadow.normalBias = 0.7;
-    this.world.add(this.roads.group, this.lots.group, this.cars.mesh, this.sky.points, this.flames.mesh, this.preview.group);
+    this.world.add(this.roads.group, this.lots.group, this.cars.mesh, this.sky.points, this.flames.mesh, this.preview.group, this.guide.group);
     this.setQuality(phone ? "low" : "medium");
   }
 
@@ -105,6 +106,42 @@ export class View {
     this.goal.x = x; this.goal.z = z;
     if (dist) this.goal.dist = dist;
     if (instant) this.cam = { ...this.goal };
+  }
+
+  /**
+   * Glides the camera so that all the points show between `top` and `bottom` (pixels kept free at the top and the
+   * bottom of the screen, where the interface is), keeping the angle the player looks from.
+   */
+  fit(points: { x: number; z: number }[], top: number, bottom: number, left = 0, minDist = 150) {
+    const city = this.city;
+    if (!city || !points.length) return;
+    const keep = { ...this.cam }, keepY = this.targetY;
+    let cx = points.reduce((s, p) => s + p.x, 0) / points.length, cz = points.reduce((s, p) => s + p.z, 0) / points.length;
+    let dist = Math.max(minDist, Math.min(this.goal.dist, 420));
+    const avail = Math.max(80, this.h - top - bottom), yaw = this.goal.yaw, pitch = this.goal.pitch;
+    for (let it = 0; it < 8; it++) {
+      this.cam = { x: cx, z: cz, dist, yaw, pitch };
+      this.targetY = Math.max(city.terrain.heightAt(cx, cz), 0);
+      this.placeCamera(0);
+      this.camera.updateMatrixWorld();
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const p of points) {
+        const q = this.v.set(p.x, city.terrain.heightAt(p.x, p.z), p.z).project(this.camera);
+        const sx = (q.x * 0.5 + 0.5) * this.w, sy = (-q.y * 0.5 + 0.5) * this.h;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+      // Metres on the ground per pixel of the screen, near the middle.
+      const mpp = (dist * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / this.h;
+      const dy = (y0 + y1) / 2 - (top + avail / 2), dx = (x0 + x1) / 2 - (left + this.w) / 2;
+      // Lower on the screen is nearer the camera: move the middle towards it (and sideways).
+      cx += Math.sin(yaw) * dy * mpp / Math.sin(pitch) + Math.cos(yaw) * dx * mpp;
+      cz += Math.cos(yaw) * dy * mpp / Math.sin(pitch) - Math.sin(yaw) * dx * mpp;
+      const need = Math.max((y1 - y0) / avail, (x1 - x0) / ((this.w - left) * 0.85));
+      if (need > 0.85 || need < 0.6) dist = Math.max(minDist, Math.min(1400, dist * Math.min(1.8, Math.max(0.6, need / 0.75))));
+    }
+    this.cam = keep;
+    this.targetY = keepY;
+    this.goal.x = cx; this.goal.z = cz; this.goal.dist = dist;
   }
 
   lightning() { this.flash = 1; }
@@ -186,7 +223,26 @@ export class View {
     const spread = clamp(this.cam.dist * 1.6, 160, 1500);
     this.sky.update(dt, W.rain, W.snowing, W.wind, this.cam.x, this.targetY, this.cam.z, spread);
     this.info.update(city, this.infoView);
+    this.guide.frame(dt, this.cam.dist);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** A small picture of what the camera sees now (for sharing), as a JPEG data address. */
+  snapshot(width = 480, height = 270): string {
+    if (!this.city) return "";
+    this.preview.group.visible = this.guide.group.visible = false;
+    this.renderer.render(this.scene, this.camera);
+    const src = this.renderer.domElement, out = document.createElement("canvas");
+    out.width = width; out.height = height;
+    const g = out.getContext("2d");
+    this.preview.group.visible = this.guide.group.visible = true;
+    if (!g) return "";
+    // Cut the middle of the view to the picture's shape.
+    const sw = src.width, sh = src.height, want = width / height;
+    let cw = sw, ch = sw / want;
+    if (ch > sh) { ch = sh; cw = sh * want; }
+    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, width, height);
+    try { return out.toDataURL("image/jpeg", 0.78); } catch { return ""; }
   }
 
   // ------------------------------------------------------------------ pointing at things

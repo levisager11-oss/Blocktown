@@ -303,6 +303,64 @@ select option { background: var(--surface-solid); }
 .slot button { padding: 9px 14px; }
 .slot button.danger { padding: 0; width: 40px; height: 38px; display: grid; place-items: center; font-size: 17px; }
 
+/* ---------- the guided first town ---------- */
+.guide { position: absolute; left: calc(var(--gap) + var(--safe-l)); top: calc(var(--hud-h) + var(--gap) * 2 + var(--safe-t)); width: 340px; max-width: calc(100% - var(--gap) * 2);
+  max-height: calc(100% - var(--hud-h) - var(--dock-h) - var(--gap) * 4 - var(--safe-t) - var(--safe-b)); overflow: hidden;
+  display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; border-radius: var(--r); background: var(--surface); border: 1px solid rgba(255, 210, 90, 0.45);
+  box-shadow: var(--shadow), 0 0 0 3px rgba(255, 210, 90, 0.12); animation: pop 0.2s ease-out; }
+.guide p { margin: 0; font-size: 14px; line-height: 1.38; font-weight: 600; }
+.g-head { display: flex; align-items: center; gap: 8px; min-height: 22px; padding-right: 28px; position: relative; }
+.g-head .x { position: absolute; top: -4px; right: -6px; width: 28px; height: 28px; padding: 0; display: grid; place-items: center; background: transparent; color: var(--dim); border-radius: 9px; }
+.g-head .x:hover { background: var(--raise-2); color: var(--txt); }
+.g-dots { display: flex; gap: 3px; } .g-dots i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+.g-dots i.on { background: var(--acc); } .g-dots i.now { background: var(--gold); box-shadow: 0 0 0 2px rgba(255, 210, 90, 0.3); }
+.g-step { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--dim); white-space: nowrap; }
+.g-reward { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+.g-row { display: flex; gap: 8px; }
+.g-row button { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; font-size: 13.5px; }
+.guide .track { margin-top: 0; }
+.guide.done { border-color: rgba(69, 212, 131, 0.8); box-shadow: var(--shadow), 0 0 0 4px rgba(69, 212, 131, 0.2); }
+.g-done { display: flex; align-items: center; gap: 10px; min-height: 44px; position: relative; }
+.g-done b { font-size: 18px; }
+.g-check { width: 34px; height: 34px; border-radius: 50%; font-size: 20px; background: var(--acc); color: var(--acc-ink); animation: pop 0.3s ease-out; }
+.g-money { margin-left: auto; font-size: 20px; font-weight: 900; color: var(--gold); animation: pop 0.35s ease-out; }
+.coins { position: absolute; right: 10px; top: 0; pointer-events: none; }
+.coins i { position: absolute; right: 0; top: 6px; color: var(--gold); font-size: 16px; opacity: 0; animation: coin 1.1s ease-out forwards; animation-delay: calc(var(--i) * 0.08s); }
+@keyframes coin { 0% { opacity: 1; transform: translate(0, 0) scale(0.7); } 100% { opacity: 0; transform: translate(calc((var(--i) - 2.5) * 14px), -60px) scale(1.15); } }
+.guide.finished { border-color: rgba(69, 212, 131, 0.7); }
+.g-ico { font-size: 18px; color: var(--gold); } .guide.finished .g-head > span:not(.ic) { font-weight: 800; }
+.stat.bump b { animation: bump 0.8s ease-out; }
+@keyframes bump { 0% { color: var(--gold); transform: scale(1.35); } 100% { transform: scale(1); } }
+.stat b { display: inline-block; }
+
+/* ---------- goals ---------- */
+.stats .goals-btn .ico { color: var(--gold); font-size: 18px; }
+.goals-btn .dot-new { position: absolute; top: 7px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 2px var(--surface-solid); }
+.goal { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; background: var(--raise); border-radius: 13px; }
+.goal .row span { font-weight: 600; } .goal.locked .row span { opacity: 0.6; }
+.gold { color: var(--gold); }
+.lm-row { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.lm-row .tile { width: 32px; height: 28px; font-size: 15px; } .lm-row span:not(.tile) { flex: 1; font-weight: 600; } .lm-row small { color: var(--dim); font-size: 12px; text-align: right; }
+.lm-row.built small { color: var(--acc); font-weight: 700; }
+.good-note { color: #b8f5d0; background: rgba(69, 212, 131, 0.14); border: 1px solid rgba(69, 212, 131, 0.35); border-radius: 11px; padding: 8px 11px; font-size: 13.5px; }
+.ptitle-ic { font-size: 20px; color: var(--gold); }
+
+/* ---------- cities on Toki ---------- */
+.menu-card.toki { width: min(640px, 100%); }
+.pick.tabs button { text-align: center; font-weight: 700; padding: 8px 10px; }
+.c-list { display: flex; flex-direction: column; gap: 8px; max-height: min(52vh, 420px); overflow-y: auto; touch-action: pan-y; margin: 0 -4px; padding: 0 4px; }
+.c-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.c-card { background: var(--raise); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); }
+.c-card.open { border-color: var(--acc); }
+.c-main { display: flex; flex-direction: column; padding: 0; background: transparent; border-radius: 0; text-align: left; }
+.c-main img, .c-pic { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: grid; place-items: center; background: #1f2a3a; color: var(--dim); font-size: 26px; }
+.c-txt { display: flex; flex-direction: column; gap: 1px; padding: 7px 10px 9px; min-width: 0; }
+.c-txt b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .c-txt small { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-act { display: flex; gap: 6px; padding: 0 8px 8px; flex-wrap: wrap; }
+.c-act button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 8px; font-size: 13px; white-space: nowrap; }
+.pub-pic { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; background: #1f2a3a; }
+.menu-btn-big.busy { opacity: 0.7; pointer-events: none; }
+
 /* new city: side by side where there is room */
 @media (min-width: 700px) {
   .menu-card.new { width: min(680px, 100%); }
@@ -337,6 +395,9 @@ select option { background: var(--surface-solid); }
   .speeds button { width: 30px; }
   .advisor { right: calc(var(--gap) + var(--safe-r)); max-width: none; }
   #ui.has-pad .advisor { right: calc(var(--gap) * 2 + 85px + var(--safe-r)); }
+  .guide { width: auto; right: calc(var(--gap) + var(--safe-r)); }
+  #ui.has-pad .guide { right: calc(var(--gap) * 2 + 85px + var(--safe-r)); }
+  .guide p { font-size: 13px; }
   .adv-box p { font-size: 12.5px; } .adv-box .face { font-size: 21px; width: 32px; height: 32px; }
   .pad { top: calc(var(--hud-h) + var(--gap) * 2 + var(--safe-t)); bottom: auto; }
   .pad button { width: 40px; height: 38px; }
@@ -364,7 +425,10 @@ select option { background: var(--surface-solid); }
   .road-ico { transform: scale(0.85); margin: 1px 0; }
   .cat .ico { font-size: 20px; height: 24px; }
   .tip { padding: 5px 6px 5px 12px; } .tip .hint { font-size: 13px; min-height: 26px; } .tray-desc { font-size: 11.5px; }
-  .advisor { max-width: 270px; } .adv-box { padding: 8px 30px 8px 8px; } .adv-box p { font-size: 12.5px; } .adv-box .face { width: 30px; height: 30px; font-size: 19px; }
+  .advisor { max-width: 270px; } .adv-box { padding: 8px 30px 8px 8px; }
+  .guide { width: 300px; gap: 5px; padding: 7px 10px 9px; } .guide p { font-size: 12.5px; line-height: 1.3; } .g-row button { padding: 5px 11px; font-size: 12.5px; }
+  .c-list { max-height: 46vh; } .c-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .pub-pic { max-height: 26vh; width: auto; align-self: center; } .adv-box p { font-size: 12.5px; } .adv-box .face { width: 30px; height: 30px; font-size: 19px; }
   .panel { max-height: calc(100% - var(--hud-h) - var(--gap) * 3 - var(--safe-t) - var(--safe-b)); }
   .pad { gap: 4px; } .pad button { width: 38px; height: 34px; font-size: 15px; }
   #ui.has-pad .bottom > * { max-width: min(calc(100% - 180px), 900px); }
@@ -381,4 +445,26 @@ select option { background: var(--surface-solid); }
 }
 @media (max-height: 520px) and (max-width: 700px) {
   .menu-card.main .menu-list { grid-template-columns: 1fr; }
+}
+
+/* ---------- short screens: the guide card says what to do, so the tip only shows when it has a button ---------- */
+@media (max-height: 520px), (max-width: 700px) {
+  #ui.guiding .tip:not(.has-btn) { display: none; }
+}
+@media (max-width: 400px) {
+  .guide .g-step { display: none; }
+  .guide p { font-size: 12.5px; }
+}
+/* ---------- very small boxes (Toki's box on a phone): while the guide runs it takes the place of the numbers ---------- */
+@media (max-height: 360px) {
+  #ui.guiding .stats { display: none; }
+  #ui.guiding:has(.tip.has-btn) .guide { display: none; }
+  /* Steps with one tool to use don't need the row of choices: the map gets the room. */
+  #ui.guiding.one-tool .tray-wrap { display: none; }
+  .guide { width: auto; max-height: none; gap: 3px; padding: 5px 9px 6px; }
+  .guide .g-step, .guide .g-dots, .guide .g-row { display: none; }
+  .g-head { min-height: 18px; } .g-head .x { top: -3px; width: 24px; height: 24px; }
+  .guide p { font-size: 12px; line-height: 1.25; }
+  .guide .track { height: 5px; }
+  .g-done { min-height: 28px; } .g-check { width: 24px; height: 24px; font-size: 15px; } .g-money { font-size: 16px; }
 }

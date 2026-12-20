@@ -1,5 +1,6 @@
 // The interface over the 3D view: top bar, tools, messages, advisor.
-import { CAT_UNLOCK, Cat, FEATURE_UNLOCK, Kind, MILESTONES, PLACE, PLACE_BY_KIND, PlaceDef, ROADS, Road, SEASONS, SEASON_DAYS, YEAR_DAYS, ZONES, Zone } from "../sim/defs";
+import { CAT_UNLOCK, Cat, FEATURE_UNLOCK, Kind, LANDMARKS, MILESTONES, PLACE, PLACE_BY_KIND, PlaceDef, ROADS, Road, SEASONS, SEASON_DAYS, YEAR_DAYS, ZONES, Zone } from "../sim/defs";
+import { hasKind } from "../sim/landmarks";
 import type { City, Notice, Tone } from "../sim/city";
 import type { Lot } from "../sim/lots";
 import type { RSeg } from "../sim/roads";
@@ -10,6 +11,7 @@ import type { Sfx } from "../audio/sound";
 import { clear, fill, h, setText } from "./dom";
 import { money, num, pct, short, t } from "./i18n";
 import { BUILDING_ICON, CAT_COLOR, IconName, ZONE_ICON, icon, iconSvg, tile } from "./icons";
+import { GuideCard } from "./guide";
 import { Panels } from "./panels";
 
 export interface Settings {
@@ -24,12 +26,13 @@ export interface GameApi {
   saveNow(quiet?: boolean): void;
   openMenu(): void;
 }
+const LANDMARK_UNLOCK = Math.min(...LANDMARKS.map((l) => l.unlock));
 
-type CatId = "inspect" | "roads" | "zones" | "power" | "water" | "services" | "edu" | "parks" | "transit" | "bulldoze" | "views";
+export type CatId = "inspect" | "roads" | "zones" | "power" | "water" | "services" | "edu" | "parks" | "transit" | "landmarks" | "bulldoze" | "views";
 const CATS: { id: CatId; icon: IconName; unlock: number }[] = [
   { id: "inspect", icon: "pointer", unlock: 0 }, { id: "roads", icon: "route", unlock: 0 }, { id: "zones", icon: "plot", unlock: 0 }, { id: "power", icon: "zap", unlock: 0 },
   { id: "water", icon: "drop", unlock: 1 }, { id: "services", icon: "ambulance", unlock: 2 }, { id: "edu", icon: "cap", unlock: 2 }, { id: "parks", icon: "tree", unlock: 1 },
-  { id: "transit", icon: "bus", unlock: 4 }, { id: "bulldoze", icon: "hammer", unlock: 0 }, { id: "views", icon: "layers", unlock: 0 },
+  { id: "transit", icon: "bus", unlock: 4 }, { id: "landmarks", icon: "landmark", unlock: LANDMARK_UNLOCK }, { id: "bulldoze", icon: "hammer", unlock: 0 }, { id: "views", icon: "layers", unlock: 0 },
 ];
 const CAT_KINDS: Partial<Record<CatId, Cat[]>> = { power: ["power"], water: ["water"], services: ["health", "garbage", "police", "fire"], edu: ["edu"], parks: ["parks"], transit: ["transit"] };
 const VIEWS: InfoView[] = ["", "traffic", "value", "pollution", "noise", "police", "fire", "health", "school", "charm", "flood", "soil", "forest", "ore", "oil"];
@@ -62,7 +65,8 @@ export const milestoneName = (n: number) => t("ms." + n);
 export class UI {
   root: HTMLElement;
   panels: Panels;
-  private hud = { pop: h("b"), money: h("b"), net: h("small"), happy: h("b"), happyIcon: h("span"), traffic: h("b"), title: h("b"), rank: h("span"), clock: h("span"), date: h("span", { class: "long" }), sky: h("span"), season: h("span") };
+  guide: GuideCard;
+  private hud = { goalDot: h("i", { class: "dot-new hidden" }), pop: h("b"), money: h("b"), net: h("small"), happy: h("b"), happyIcon: h("span"), traffic: h("b"), title: h("b"), rank: h("span"), clock: h("span"), date: h("span", { class: "long" }), sky: h("span"), season: h("span") };
   private bars: HTMLElement[] = [];
   private speedButtons: HTMLElement[] = [];
   private toolbar = h("div", { class: "toolbar" });
@@ -86,11 +90,13 @@ export class UI {
   private trayKey = "";
   private lastMilestone = -1;
   private cutOff = false;
+  private bottomEl!: HTMLElement;
   private anyZoned = false;
 
   constructor(readonly game: GameApi) {
     this.root = document.getElementById("ui")!;
     this.panels = new Panels(this);
+    this.guide = new GuideCard(this);
     clear(this.root);
     const stat = (cls: string, ico: string | HTMLElement, value: HTMLElement, extra: HTMLElement | null, title: string, click: () => void) =>
       h("button", { class: "stat " + cls, title: t(title), "aria-label": t(title), onclick: () => { game.sound("click"); click(); } }, typeof ico === "string" ? icon(ico as IconName, "ico") : ico, value, extra);
@@ -117,7 +123,8 @@ export class UI {
         stat("money", "coins", this.hud.money, this.hud.net, "hud.money", () => this.panels.toggle("budget")),
         stat("happy", this.hud.happyIcon, this.hud.happy, null, "hud.happy", () => this.panels.toggle("city")),
         stat("traffic", "car", this.hud.traffic, null, "hud.traffic", () => this.setView(game.view.infoView === "traffic" ? "" : "traffic")),
-        demand),
+        demand,
+        h("button", { class: "stat goals-btn", title: t("hud.goals"), "aria-label": t("hud.goals"), onclick: () => { game.sound("click"); this.hud.goalDot.classList.add("hidden"); this.panels.toggle("goals"); } }, icon("target", "ico"), this.hud.goalDot)),
       h("div", { class: "pill time" }, h("div", { class: "clock" }, h("span", { class: "wx" }, this.hud.sky, this.hud.season), this.hud.date, this.hud.clock), speeds));
     this.pad.append(
       ...([["ccw", () => { game.view.goal.yaw += 0.5; }], ["cw", () => { game.view.goal.yaw -= 0.5; }], ["up", () => { game.view.goal.pitch += 0.2; }], ["down", () => { game.view.goal.pitch -= 0.2; }],
@@ -127,7 +134,8 @@ export class UI {
     this.root.addEventListener("click", (e) => { if (e.target === this.root && this.panels.current) this.panels.close(); });
     this.tip.append(this.hint, this.trayDesc);
     const bottom = h("div", { class: "bottom" }, this.tip, h("div", { class: "dock" }, h("div", { class: "tray-wrap" }, this.tray), this.toolbar));
-    this.root.append(this.markers, top, this.toasts, this.pad, this.advisor, this.panels.el, bottom, this.modal);
+    this.bottomEl = bottom;
+    this.root.append(this.markers, top, this.toasts, this.pad, this.advisor, this.guide.el, this.panels.el, bottom, this.modal);
     // Let the floating pieces keep clear of the top bar and the tools, whatever size they have.
     if (typeof ResizeObserver !== "undefined") {
       const ro = new ResizeObserver(() => {
@@ -166,11 +174,21 @@ export class UI {
     else if (id === "roads") tools.set({ t: "road", type: Road.Street, mode: "straight" });
     else if (id === "zones") tools.set({ t: "zone", zone: Zone.ResLow });
     else if (id === "views") tools.set({ t: "inspect" });
-    else {
-      const first = PLACE.find((p) => CAT_KINDS[id]!.includes(p.cat) && this.city.unlocked(p.unlock));
+    else if (id === "landmarks") {
+      const first = LANDMARKS.find((p) => this.city.unlocked(p.unlock) && !hasKind(this.city, p.kind)) ?? LANDMARKS.find((p) => this.city.unlocked(p.unlock));
+      tools.set(first ? { t: "place", kind: first.kind } : { t: "inspect" });
+    } else {
+      const first = PLACE.find((p) => !p.landmark && CAT_KINDS[id]!.includes(p.cat) && this.city.unlocked(p.unlock));
       tools.set(first ? { t: "place", kind: first.kind } : { t: "inspect" });
     }
     if (id !== "views" && this.game.view.infoView !== "" && this.game.view.infoView !== "traffic") { /* keep the view the player chose */ }
+    this.refreshTools();
+  }
+
+  /** Picks a group of tools (and a tool in it), whatever was picked before: for the guide. */
+  choose(id: CatId, tool?: Tool) {
+    if (this.cat !== id) { this.cat = "inspect"; this.pickCat(id); }
+    if (tool) this.game.tools.set(tool);
     this.refreshTools();
   }
 
@@ -204,13 +222,14 @@ export class UI {
     if (def.garbage) parts.push(`${t("stat.garbage")} ${num(def.garbage)}`);
     if (def.seats) parts.push(`${t("stat.seats")} ${num(def.seats)}`);
     if (def.beds) parts.push(`${t("stat.beds")} ${num(def.beds)}`);
+    if (def.landmark && def.tourists) parts.push(t("lm.tourists", { n: def.tourists }));
     parts.push(`${t("stat.upkeep")} ${money(def.upkeep)}`);
     return parts.join(" · ");
   }
 
   private buildTray() {
     const tools = this.game.tools, tool = tools.tool, city = this.city, view = this.game.view;
-    const key = this.cat + ":" + JSON.stringify(tool) + ":" + tools.brush + ":" + city.milestone + ":" + view.infoView;
+    const key = this.cat + ":" + JSON.stringify(tool) + ":" + tools.brush + ":" + city.milestone + ":" + view.infoView + ":" + (this.cat === "landmarks" ? city.footprint : 0);
     if (key === this.trayKey) return;
     this.trayKey = key;
     const items: HTMLElement[] = [];
@@ -238,8 +257,14 @@ export class UI {
       for (const v of VIEWS) {
         items.push(this.item(tile(VIEW_ICON[v], VIEW_COLOR), t("view." + (v || "none")), "", view.infoView === v, VIEW_UNLOCK[v] ?? 0, () => this.setView(v)));
       }
+    } else if (this.cat === "landmarks") {
+      for (const def of LANDMARKS) {
+        const built = hasKind(city, def.kind);
+        items.push(this.item(tile(BUILDING_ICON[def.key] ?? "landmark", CAT_COLOR.landmarks), t("b." + def.key), built ? t("lm.built") : money(def.cost), tool.t === "place" && tool.kind === def.kind, def.unlock, () => tools.set({ t: "place", kind: def.kind })));
+      }
+      if (tool.t === "place") desc = this.describe(PLACE_BY_KIND.get(tool.kind)!);
     } else if (CAT_KINDS[this.cat]) {
-      const kinds = PLACE.filter((p) => CAT_KINDS[this.cat]!.includes(p.cat));
+      const kinds = PLACE.filter((p) => !p.landmark && CAT_KINDS[this.cat]!.includes(p.cat));
       for (const def of kinds) {
         items.push(this.item(tile(BUILDING_ICON[def.key] ?? "building", CAT_COLOR[def.cat] ?? VIEW_COLOR), t("b." + def.key), money(def.cost), tool.t === "place" && tool.kind === def.kind, def.unlock, () => tools.set({ t: "place", kind: def.kind })));
       }
@@ -279,6 +304,8 @@ export class UI {
   /** The card over the tools shows what to do next and what the picked thing is; hidden when it has neither. */
   private tipChanged() {
     this.tip.classList.toggle("hidden", this.hint.classList.contains("hidden") && this.trayDesc.classList.contains("hidden"));
+    // On short screens the guide card stands in for the tip, unless the tip has a button to press (build, cancel).
+    this.tip.classList.toggle("has-btn", !this.hint.classList.contains("hidden") && !!this.hint.querySelector("button"));
   }
 
   // ------------------------------------------------------------------ messages
@@ -300,9 +327,16 @@ export class UI {
     const city = this.city;
     while (city.notices.length) {
       const n: Notice = city.notices.shift()!;
-      const args = n.key === "note.milestone" && n.args ? { name: milestoneName(Number(n.args.n)), reward: money(Number(n.args.reward)) } : n.args;
+      let args = n.key === "note.milestone" && n.args ? { name: milestoneName(Number(n.args.n)), reward: money(Number(n.args.reward)) } : n.args;
+      if (args && n.key !== "note.milestone" && (args.reward !== undefined || args.money !== undefined)) {
+        args = { ...args };
+        if (typeof args.reward === "number") args.reward = money(args.reward);
+        if (typeof args.money === "number") args.money = money(args.money);
+      }
       this.toast(n.key, n.tone, args, n.x !== undefined ? { x: n.x, z: n.z! } : undefined);
       if (n.key === "note.milestone") this.game.sound("milestone");
+      else if (n.key === "note.match") this.game.sound("crowd");
+      else if (n.key === "note.goal" || n.key === "note.goalChill") { this.game.sound("step"); this.bump("money"); this.hud.goalDot.classList.remove("hidden"); }
       else if (n.key === "note.fire" || n.key === "note.fireNoHelp") this.game.sound("siren");
       else this.game.sound(n.tone === "bad" || n.tone === "warn" ? "warn" : "notify");
     }
@@ -354,6 +388,8 @@ export class UI {
     if (c.unlocked(FEATURE_UNLOCK.transit) && !c.transit.lines.length && st.pop > 2200) return "adv.transit";
     if (c.unlocked(5) && c.edu[2] < 0.05 && st.pop > 3500) return "adv.edu";
     if (c.demand.r < 0 && st.pop > 50) return "adv.noDemand";
+    if (!c.chill && c.guide < 0 && !(n.goals > 0) && st.pop >= 120 && c.milestone >= 1) return "adv.goals";
+    if (c.unlocked(LANDMARK_UNLOCK) && !(n.landmarks > 0) && st.pop > 600 && !c.chill) return "adv.landmarks";
     return st.pop < 400 ? "adv.grow" : "adv.fine";
   }
 
@@ -370,8 +406,37 @@ export class UI {
     this.anyZoned = on + off > 0;
   }
 
+  /** How many pixels the interface covers at the top (bar and guide card) and the bottom (tools) of the screen. */
+  freeArea(): { top: number; bottom: number; left: number } {
+    const g = this.guide.el.getBoundingClientRect(), b = this.bottomEl.getBoundingClientRect();
+    const hud = this.root.querySelector(".hud")?.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight;
+    let top = hud && hud.height ? hud.bottom : 60, bottom = b.height ? H - b.top : 140, left = 0;
+    if (this.guide.open && g.height) {
+      if (g.top > H / 2) bottom = Math.max(bottom, H - g.top);
+      else if (g.right < W * 0.5) left = g.right;
+      else top = Math.max(top, g.bottom);
+    }
+    return { top, bottom, left };
+  }
+
+  /** The guide card came or went: the advisor makes room. */
+  guideChanged() {
+    this.root.classList.toggle("guiding", this.guide.open);
+    this.drawAdvisor();
+  }
+
+  /** A number in the top bar jumps for a moment (a reward came in). */
+  bump(which: "money") {
+    const el = (which === "money" ? this.hud.money : this.hud.pop).closest(".stat") as HTMLElement | null;
+    if (!el) return;
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+  }
+
   private drawAdvisor() {
-    const on = this.game.settings.advisor;
+    const on = this.game.settings.advisor && !this.guide.open;
     this.advisor.classList.toggle("hidden", !on);
     if (!on) return;
     const fresh = this.advice !== this.adviceSeen;
@@ -405,6 +470,9 @@ export class UI {
       list.sort((a, b) => a.d - b.d);
     }
     this.markerLots = list.slice(0, 36).map((m) => m.lot);
+    // The stadium or arena where a match is on gets a trophy over it.
+    const ev = city.happening, venue = ev ? city.lots.lots.get(ev.lot) : undefined;
+    if (venue) this.markerLots.unshift(venue);
     while (this.markerEls.length < this.markerLots.length) {
       const el = h("span", { class: "marker" });
       this.markerEls.push(el);
@@ -413,7 +481,10 @@ export class UI {
     this.markerEls.forEach((el, i) => {
       const lot = this.markerLots[i];
       el.style.display = lot ? "" : "none";
-      if (lot) {
+      if (lot && city.happening && lot.id === city.happening.lot && i === 0) {
+        setIcon(el, "trophy");
+        el.style.color = "#e0a800";
+      } else if (lot) {
         const [name, color] = PROBLEM_ICON[city.problem(lot)] ?? ["alert", "#e8432f"];
         setIcon(el, name);
         el.style.color = color;
@@ -439,6 +510,7 @@ export class UI {
   update(force = false) {
     const city = this.city, st = city.stats, H = this.hud;
     this.drain();
+    this.guide.update();
     setText(H.title, city.name);
     setText(H.rank, milestoneName(city.milestone));
     setText(H.pop, short(st.pop));

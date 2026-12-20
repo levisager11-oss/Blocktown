@@ -949,7 +949,8 @@ function airport(r: Rand): Out {
   box(o, -6, 0.12, 0, 62, 0.12, 16, 0x6b7178);
   // the terminal: glass with a gently curved roof
   win(o, -6, 0, 15, 56, 8, 12, 0x9cc8e0);
-  cyl(o, -6, 7.4, 15, 58, 2.6, 13.6, 0xdfe3e6, { rz: Math.PI / 2 });
+  box(o, -6, 8, 15, 58, 0.6, 13.6, 0xdfe3e6);
+  gable(o, -6, 8.6, 15, 58, 2.2, 13.6, 0xc4cdd2);
   box(o, -6, 0, 22.6, 58, 0.4, 3, 0xb9bcbc);
   for (const x of [-26, -10, 6]) box(o, x, 3, 7.4, 2.6, 2.6, 4, 0xdfe3e6);
   // the control tower
