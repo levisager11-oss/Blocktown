@@ -3,7 +3,7 @@
 
 export type Sfx =
   | "click" | "open" | "close" | "road" | "zone" | "place" | "bulldoze" | "error"
-  | "cash" | "notify" | "warn" | "milestone" | "achievement" | "siren" | "thunder" | "grow";
+  | "cash" | "notify" | "warn" | "milestone" | "achievement" | "siren" | "thunder" | "grow" | "step" | "crowd";
 
 export interface Ambience {
   /** 0 to 1 each. */
@@ -427,6 +427,19 @@ export class Sound {
         this.tone(out, t, 60, 35, 1.5, 0.3, "sine");
         break;
       }
+      case "step":
+        // A step of the guide is done: coins and a little rising chord.
+        this.tone(out, t, E6, E6, 0.16, 0.1, "sine");
+        this.tone(out, t + 0.07, C6 * 2, C6 * 2, 0.22, 0.08, "sine");
+        [C5, E5, G5].forEach((f, i) => this.tone(out, t + 0.16 + i * 0.07, f, f, 0.42 - i * 0.06, 0.11, "triangle"));
+        this.tone(out, t + 0.37, C6, C6, 0.5, 0.1, "triangle");
+        break;
+      case "crowd":
+        // A stadium crowd cheering: swelling noise with a few voices on top.
+        this.noiseBurst(out, t, 2.6, "bandpass", 900, 0.6, 0.34, false, 0.6);
+        this.noiseBurst(out, t + 0.2, 2.2, "bandpass", 1900, 0.9, 0.16, false, 0.5);
+        this.noiseBurst(out, t, 2.8, "lowpass", 500, 0.7, 0.22, true, 0.8);
+        break;
       case "grow":
         this.tone(out, t, 500, 900, 0.06, 0.12, "sine");
         this.tone(out, t + 0.03, 1200, 1200, 0.07, 0.05, "sine");

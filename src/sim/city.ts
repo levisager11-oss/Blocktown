@@ -4,6 +4,9 @@ import {
   PLACE_BY_KIND, ROADS, Road, START_MONEY, ZONES, Zone,
 } from "./defs";
 import { Disasters } from "./disasters";
+import { checkGoals } from "./goals";
+import { guideCheck } from "./guide";
+import { Happening, hasKind, landmarkDay, landmarkHour } from "./landmarks";
 import { census, decay, demand, budget, grow, utilities } from "./economy";
 import { Box } from "./geom";
 import { LF, Lot, LotStore, isPlaced, isZoned } from "./lots";
@@ -35,6 +38,8 @@ export interface Stats {
   flow: number; riders: number; cars: number;
   rawMake: number[]; rawNeed: number[]; goodsMake: number; goodsNeed: number; exports: number; imports: number;
   quality: number[]; score: number; land: number;
+  /** Tourists coming a day, drawn by the landmarks. */
+  tourists: number;
 }
 
 const blankStats = (): Stats => ({
@@ -44,7 +49,7 @@ const blankStats = (): Stats => ({
   students: [0, 0, 0], seats: [0, 0, 0], beds: 0,
   income: {}, expense: {}, net: 0, flow: 1, riders: 0, cars: 0,
   rawMake: [0, 0, 0, 0], rawNeed: [0, 0, 0, 0], goodsMake: 0, goodsNeed: 0, exports: 0, imports: 0,
-  quality: [1, 1, 1, 1], score: 0, land: 0.3,
+  quality: [1, 1, 1, 1], score: 0, land: 0.3, tourists: 0,
 });
 
 export interface Placement { ok: boolean; reason: string; box: Box | null; seg: RSeg | null; s: number; cost: number; clears: Lot[] }
@@ -100,6 +105,14 @@ export class City {
   factories: Lot[] = [];
   raws: Lot[] = [];
   rising = new Set<Lot>();
+  /** The step of the guided first town the player is on, or -1 without a guide (see guide.ts). */
+  guide = -1;
+  /** A match or show at the stadium or arena going on right now. */
+  happening: Happening | null = null;
+  /** The landmarks that stand, worked out once a game hour. */
+  landmarks: Lot[] = [];
+  /** The Toki creation this city was copied from, if it was ("" if not): a new one made from it is a remix. */
+  from = "";
   onAchievement: (id: string) => void = () => {};
   onScore: (board: string, value: number) => void = () => {};
   onEvent: (name: string) => void = () => {};
@@ -160,6 +173,8 @@ export class City {
   // ------------------------------------------------------------------ rules of the mode
 
   get chill() { return this.mode === "chill"; }
+  /** The first steps of the guide (up to the first milestone): things are built faster. */
+  get quick() { return this.guide >= 0 && this.guide <= 5; }
   get day() { return Math.floor(this.hours / 24); }
   get hour() { return this.hours % 24; }
   /** Is something that needs milestone `level` unlocked? In chill mode everything is. */
@@ -220,13 +235,17 @@ export class City {
     this.weather.update(TICK_HOURS);
     this.disasters.update(TICK);
     if (this.rising.size) {
+      // In the guided first town, buildings go up much faster: the player should see something grow right away.
+      const speed = TICK_HOURS / (this.quick ? 1.1 : 3.2);
       for (const lot of this.rising) {
-        lot.built = Math.min(1, lot.built + TICK_HOURS / 3.2);
+        lot.built = Math.min(1, lot.built + speed);
         if (lot.built >= 1) { this.rising.delete(lot); this.maps.dirty = true; }
       }
       this.look++;
     }
     if (this.ticks % 3 === 0) grow(this);
+    if (this.quick && this.ticks % 3 === 1) grow(this);
+    if (this.guide >= 0 && this.ticks % 2 === 0) guideCheck(this);
     this.traffic.spawn(TICK);
     if (Math.floor(this.hours) !== hourBefore) this.hourly();
   }
@@ -237,11 +256,13 @@ export class City {
     if (this.maps.dirty || hourNumber % 4 === 0) this.maps.recompute(this);
     utilities(this);
     census(this);
+    landmarkHour(this);
     demand(this);
     budget(this);
     decay(this);
     this.transit.hourly();
     this.traffic.hourly();
+    checkGoals(this);
     progress(this);
     if (hourNumber % 24 === 0) this.daily();
     this.look++;
@@ -255,6 +276,7 @@ export class City {
     for (const list of [h.pop, h.money, h.happy]) if (list.length > 96) list.splice(0, list.length - 96);
     this.bump("days");
     this.transit.daily();
+    landmarkDay(this);
   }
 
   // ------------------------------------------------------------------ roads
@@ -403,7 +425,9 @@ export class City {
     else if (this.terrain.heightAt(p.x, p.z) < 0.9) out.reason = "water";
     else if (!this.roads.clearOf(box, 1)) out.reason = "tooClose";
     else if (clears.some((l) => l.custom)) out.reason = "building";
-    else if (def.shore && !this.terrain.nearWater(box.x, box.z, 95)) out.reason = "shore";
+    else if (def.landmark && hasKind(this, kind)) out.reason = "unique";
+    else if (def.avenue && seg.type === Road.Street) out.reason = "avenue";
+    else if (def.shore && !this.terrain.nearWater(box.x, box.z, def.w > 30 ? 120 : 95)) out.reason = "shore";
     else if (!this.canAfford(def.cost)) out.reason = "money";
     else { out.ok = true; out.reason = ""; }
     return out;
@@ -426,6 +450,7 @@ export class City {
     this.look++;
     this.bump("placed");
     this.bump("placed" + kind);
+    if (def.landmark) this.onEvent("landmark-built");
     return lot;
   }
 

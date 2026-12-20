@@ -829,6 +829,146 @@ function stadium(r: Rand): Out {
   return o;
 }
 
+// ---------------------------------------------------------------- landmarks
+function monument(r: Rand): Out {
+  const o: Out = [];
+  const stone = pick(r, [0xebe4d3, 0xdcd6ca, 0xf0e6cc]);
+  patch(o, 0, 0, 23, 23, 0xe0d8c4);
+  box(o, 0, 0.12, -1, 14, 0.8, 14, 0xd2ccbd);
+  box(o, 0, 0.92, -1, 10.5, 0.8, 10.5, 0xc8c2b2);
+  box(o, 0, 1.72, -1, 6.6, 1.2, 6.6, stone);
+  box(o, 0, 2.9, -1, 3.4, 25, 3.4, stone);
+  pyramid(o, 0, 27.9, -1, 3.4, 3.2, 3.4, 0xe0b53e);
+  // a pool on each side
+  for (const x of [-8.2, 8.2]) {
+    box(o, x, 0.12, 2, 4.4, 0.55, 12, 0xd5d8dc);
+    box(o, x, 0.2, 2, 3.4, 0.5, 11, 0x4aa3e0);
+  }
+  for (const [x, z] of [[-9.6, -9.6], [9.6, -9.6]] as [number, number][]) tree(o, x, z, 1.05, pick(r, GREENS), true);
+  for (const x of [-4.5, -1.5, 1.5, 4.5]) flag(o, x, 9.6, pick(r, [0xd9363e, 0x3f7fd0, 0xf0c64a, 0x4aa86a]));
+  return o;
+}
+
+function arena(r: Rand): Out {
+  const o: Out = [];
+  const wall = pick(r, [0xe9edf0, 0xdfe6ea, 0xf1ece2]);
+  const roof = pick(r, [0x9fb4c4, 0x5f8fb0, 0xc7ced4]);
+  patch(o, 0, 0, 39, 33, 0xb9bcbc);
+  cyl(o, 0, 0, -3, 34, 4, 25, wall);
+  cyl(o, 0, 4, -3, 34.6, 2.4, 25.6, 0x5fa8d3);
+  cyl(o, 0, 6.4, -3, 34, 1.6, 25, wall);
+  dome(o, 0, 8, -3, 33, 6, 24, roof);
+  // the entrance with its canopy and a big screen
+  box(o, 0, 0, 10.4, 12, 3.6, 2.4, DARK);
+  box(o, 0, 3.6, 11, 15, 0.5, 4, 0xe8553d);
+  box(o, 0, 5.2, 9.6, 8, 3.2, 0.5, 0x2f3d4a);
+  box(o, 0, 5.6, 9.9, 7, 2.4, 0.2, 0x7fd0ff);
+  for (const x of [-16, 16]) {
+    box(o, x, 0, 13, 0.4, 7, 0.4, 0x9aa0a6);
+    box(o, x, 7, 13, 1.6, 0.8, 0.6, 0xfff3b0);
+  }
+  return o;
+}
+
+function harbour(r: Rand): Out {
+  const o: Out = [];
+  patch(o, 0, 3, 47, 27, 0xb9bcbc);
+  // the dock basin at the back, with a ship in it
+  box(o, 0, 0, -13, 47, 0.3, 7.6, 0x3f8fc9);
+  box(o, -6, 0.3, -13, 26, 2.6, 5.6, pick(r, [0x2f5d8a, 0x8a3b32, 0x2f6f4f]));
+  box(o, -6, 2.9, -13, 25, 0.4, 5.2, 0xd5d8dc);
+  for (let i = 0; i < 5; i++) box(o, -15 + i * 4, 3.3, -13, 3.4, 2.2, 4.4, pick(r, [0xd9363e, 0x3f7fd0, 0xf0c64a, 0x4aa86a, 0xe07a2f]));
+  box(o, 8, 3.3, -13, 4, 5, 4.6, WHITE);
+  box(o, 8, 8.3, -13, 4.4, 0.5, 5, 0x39424e);
+  // two cranes over the quay
+  for (const x of [-14, 4]) {
+    const c = pick(r, [0xe8553d, 0xf2b134, 0x3fa7d6]);
+    for (const dx of [-2.2, 2.2]) for (const dz of [-6.5, -1.5]) box(o, x + dx, 0.12, dz, 0.7, 15, 0.7, c);
+    box(o, x, 15, -4, 5.2, 1.6, 6.6, c);
+    box(o, x, 15.6, -9.5, 1.2, 1, 15, c);
+    box(o, x + 1.8, 16.6, -4, 1.6, 1.8, 2.4, 0xf2f2f2);
+  }
+  // stacks of containers and a warehouse by the road
+  const cols = [0xd9363e, 0x3f7fd0, 0xf0c64a, 0x4aa86a, 0xe07a2f, 0x8a959f];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) {
+    const h = 1 + Math.floor(r() * 3);
+    for (let k = 0; k < h; k++) box(o, 10 + i * 3.4, 0.12 + k * 2.6, 2 + j * 6.4, 3, 2.6, 6, pick(r, cols));
+  }
+  box(o, -12, 0, 7, 20, 7, 11, 0xdfe3e6);
+  gable(o, -12, 7, 7, 20.4, 2.6, 11.4, 0x6b7480);
+  box(o, -12, 0, 12.6, 5, 4.2, 0.2, 0x8a959f);
+  return o;
+}
+
+function skyTower(r: Rand): Out {
+  const o: Out = [];
+  const glass = pick(r, [0x5aa2c8, 0x4f8fb8, 0x6bb5c9]);
+  const trim = pick(r, [0xd5d8dc, 0xbfc6cc, 0xe4dccb]);
+  patch(o, 0, 0, 29, 29, 0xe0d8c4);
+  win(o, 0, 0, -1, 24, 9, 24, trim);
+  win(o, 0, 9, -1, 17, 44, 17, glass);
+  box(o, 0, 53, -1, 18, 1.2, 18, trim);
+  win(o, 0, 54.2, -1, 13, 38, 13, glass);
+  box(o, 0, 92.2, -1, 14, 1.2, 14, trim);
+  win(o, 0, 93.4, -1, 9, 18, 9, glass);
+  cyl(o, 0, 111.4, -1, 10, 4, 10, trim);
+  cyl(o, 0, 115.4, -1, 7, 2.6, 7, 0x7fd0ff);
+  cone(o, 0, 118, -1, 2.4, 26, 2.4, trim);
+  for (const [x, z] of [[-12, 12], [12, 12]] as [number, number][]) tree(o, x, z, 1, pick(r, GREENS), true);
+  return o;
+}
+
+/** A small aeroplane, nose towards +x unless turned. */
+function plane(o: Out, x: number, z: number, c: number, ry = 0): void {
+  const t = (dx: number, dz: number): [number, number] => [x + dx * Math.cos(ry) + dz * Math.sin(ry), z - dx * Math.sin(ry) + dz * Math.cos(ry)];
+  let [px, pz] = t(0, 0);
+  box(o, px, 1.4, pz, 16, 2.4, 2.4, WHITE, { ry });
+  [px, pz] = t(0.5, 0);
+  box(o, px, 2, pz, 3.4, 0.35, 16, WHITE, { ry });
+  [px, pz] = t(-7, 0);
+  box(o, px, 2.8, pz, 2, 3.6, 0.35, c, { ry });
+  box(o, px, 3.2, pz, 1.4, 0.3, 6, WHITE, { ry });
+  for (const s of [-3.6, 3.6]) {
+    [px, pz] = t(1.6, s);
+    box(o, px, 0.9, pz, 2.6, 1.1, 1.1, 0x8a959f, { ry });
+  }
+  [px, pz] = t(0, 0);
+  box(o, px, 2.6, pz, 12, 0.5, 2.5, c, { ry });
+}
+
+function airport(r: Rand): Out {
+  const o: Out = [];
+  const tail = pick(r, [0x2f6fb5, 0xd9363e, 0x3a9d8a]);
+  patch(o, 0, 0, 103, 63, 0x8fb86a);
+  // the runway at the back, with its marks
+  box(o, 0, 0.12, -22, 100, 0.12, 13, 0x4b5058);
+  for (let x = -42; x <= 42; x += 7) box(o, x, 0.25, -22, 3.6, 0.05, 0.7, WHITE);
+  for (const x of [-48, 48]) for (let k = -2; k <= 2; k++) box(o, x, 0.25, -22 + k * 2.3, 2.6, 0.05, 1.2, WHITE);
+  // a taxiway and the apron in front of the terminal
+  box(o, 0, 0.12, -11, 80, 0.12, 4, 0x5b6168);
+  box(o, -6, 0.12, 0, 62, 0.12, 16, 0x6b7178);
+  // the terminal: glass with a gently curved roof
+  win(o, -6, 0, 15, 56, 8, 12, 0x9cc8e0);
+  box(o, -6, 8, 15, 58, 0.6, 13.6, 0xdfe3e6);
+  gable(o, -6, 8.6, 15, 58, 2.2, 13.6, 0xc4cdd2);
+  box(o, -6, 0, 22.6, 58, 0.4, 3, 0xb9bcbc);
+  for (const x of [-26, -10, 6]) box(o, x, 3, 7.4, 2.6, 2.6, 4, 0xdfe3e6);
+  // the control tower
+  cyl(o, 36, 0, 14, 4.4, 22, 4.4, 0xe4dccb);
+  win(o, 36, 22, 14, 8, 4, 8, 0x5fa8d3);
+  box(o, 36, 26, 14, 9, 0.6, 9, 0x39424e);
+  box(o, 36, 26.6, 14, 0.3, 3, 0.3, 0xd9363e);
+  // planes at the gates and one about to take off
+  plane(o, -26, 1, tail, Math.PI / 2);
+  plane(o, -10, 1, pick(r, [0x2f6fb5, 0xe8553d, 0x4aa86a]), Math.PI / 2);
+  plane(o, 6, 1, tail, Math.PI / 2);
+  plane(o, -36, -22, tail, 0);
+  // a car park by the road
+  box(o, 36, 0.12, 25, 26, 0.12, 12, ASPHALT);
+  for (let i = 0; i < 6; i++) car(o, 26 + i * 4, 0.24, 25 + (i % 2 ? 2.6 : -2.6), pick(r, CAR_COLORS), true);
+  return o;
+}
+
 // ---------------------------------------------------------------- transit
 function busDepot(r: Rand): Out {
   const o: Out = [];
@@ -900,6 +1040,11 @@ function build(kind: number, level: number, r: Rand): Out | null {
     case Kind.Stadium: return stadium(r);
     case Kind.BusDepot: return busDepot(r);
     case Kind.Metro: return metro();
+    case Kind.Monument: return monument(r);
+    case Kind.Arena: return arena(r);
+    case Kind.Harbour: return harbour(r);
+    case Kind.SkyTower: return skyTower(r);
+    case Kind.Airport: return airport(r);
     default: return null;
   }
 }

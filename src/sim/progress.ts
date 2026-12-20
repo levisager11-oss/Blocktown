@@ -35,7 +35,13 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "hard-10k", icon: "🔥", test: (c) => c.mode === "hard" && c.stats.pop >= 10000 },
   { id: "year", icon: "📅", test: (c) => c.day >= YEAR_DAYS && c.stats.pop >= 500 },
   { id: "skyline", icon: "🏢", test: (c) => (c.count.towers ?? 0) >= 50 },
+  { id: "landmark", icon: "🏛️", test: (c) => (c.count.landmarks ?? 0) >= 1 },
+  { id: "goals", icon: "🎯", test: (c) => (c.count.goals ?? 0) >= 10 },
 ];
+/** Achievements the interface sends itself, not tied to one city: publishing a city on Toki. Also in toki.json. */
+export const OTHER_ACHIEVEMENTS = ["shared"];
+/** Milestones that are a stats moment on Toki ("level-N"): enough to see how far players get, without too many names. */
+export const LEVEL_EVENTS = [1, 2, 3, 5, 7, 10];
 
 /** The city score: citizens, with a bonus for happiness, flowing traffic and good schools. */
 export function scoreParts(city: City) {
@@ -52,7 +58,7 @@ export function progress(city: City) {
   while (city.milestone < MILESTONES.length - 1 && st.pop >= MILESTONES[city.milestone + 1]) {
     city.milestone++;
     city.reached[city.milestone] = city.hours;
-    city.onEvent("level-" + city.milestone);
+    if (LEVEL_EVENTS.includes(city.milestone)) city.onEvent("level-" + city.milestone);
     if (!city.chill) {
       city.money += MILESTONE_REWARD[city.milestone];
       city.emit("note.milestone", "good", { n: city.milestone, reward: MILESTONE_REWARD[city.milestone] });
@@ -80,6 +86,8 @@ export function progress(city: City) {
       city.onScore("fast10k", Math.round(city.simTime * 1000));
     }
   }
+  // A copy of someone else's city (opened from Toki) never earns anything.
+  if (city.count.copy) return;
   for (const a of ACHIEVEMENTS) {
     if (city.count["got." + a.id]) continue;
     if (city.chill ? !a.chill : city.over) continue;

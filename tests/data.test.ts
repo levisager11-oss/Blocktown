@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import toki from "../toki.json";
 import { PLACE, ROADS, ZONES } from "../src/sim/defs";
-import { ACHIEVEMENTS } from "../src/sim/progress";
+import { ACHIEVEMENTS, OTHER_ACHIEVEMENTS } from "../src/sim/progress";
 import { blueprint } from "../src/render/blueprints";
 import { de } from "../src/ui/texts.de";
 import { en } from "../src/ui/texts.en";
@@ -13,7 +13,7 @@ describe("texts", () => {
     expect(Object.keys(de).sort()).toEqual(Object.keys(en).sort());
     for (const k of Object.keys(en)) expect(holes(de[k]), k).toBe(holes(en[k]));
   });
-  it("writes German the Swiss way: ss, no sharp s", () => {
+  it("writes German with ss, never a sharp s", () => {
     for (const k of Object.keys(de)) expect(de[k].includes("ß"), k).toBe(false);
   });
   it("names and describes everything that can be built", () => {
@@ -25,7 +25,7 @@ describe("texts", () => {
 
 describe("Toki settings", () => {
   it("lists exactly the achievements the game can give", () => {
-    expect(toki.achievements.map((a) => a.id).sort()).toEqual(ACHIEVEMENTS.map((a) => a.id).sort());
+    expect(toki.achievements.map((a) => a.id).sort()).toEqual([...ACHIEVEMENTS.map((a) => a.id), ...OTHER_ACHIEVEMENTS].sort());
     expect(toki.achievements.length).toBeLessThanOrEqual(30);
     for (const a of toki.achievements) {
       expect(a.name.length, a.id).toBeLessThanOrEqual(40);
@@ -36,7 +36,7 @@ describe("Toki settings", () => {
   });
   it("has the high-score lists the game sends to", () => {
     const ids = toki.boards.map((b) => b.id);
-    for (const id of ["", "population", "hard", "happiest", "richest", "fast10k"]) expect(ids).toContain(id);
+    for (const id of ["", "population", "hard", "happiest", "richest", "fast10k", "tourists"]) expect(ids).toContain(id);
     expect(toki.boards.length).toBeLessThanOrEqual(11);
     for (const b of toki.boards) expect(b.name.length).toBeLessThanOrEqual(40);
   });

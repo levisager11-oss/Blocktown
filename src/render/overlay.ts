@@ -195,3 +195,79 @@ export class Preview {
   }
 }
 export { OK as COLOR_OK, BAD as COLOR_BAD, BLUE as COLOR_BLUE };
+
+/** What the guided first town points at: a suggested street, glowing rings where to tap, a spot for a building. */
+export class GuideMarks {
+  group = new THREE.Group();
+  private ribbon: THREE.Mesh;
+  private ribbonMat = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide });
+  private rings: THREE.Mesh[] = [];
+  private ringMat = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.95, depthTest: false, side: THREE.DoubleSide });
+  private box: THREE.Mesh;
+  private boxMat = new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.4, depthWrite: false });
+  private key = "";
+  private time = 0;
+
+  constructor() {
+    this.ribbon = new THREE.Mesh(new THREE.BufferGeometry(), this.ribbonMat);
+    this.ribbon.renderOrder = 3;
+    const ring = new THREE.RingGeometry(0.78, 1, 40).rotateX(-Math.PI / 2);
+    for (let i = 0; i < 2; i++) {
+      const m = new THREE.Mesh(ring, this.ringMat);
+      m.renderOrder = 8;
+      this.rings.push(m);
+    }
+    this.box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0), this.boxMat);
+    this.box.renderOrder = 4;
+    for (const o of [this.ribbon, ...this.rings, this.box]) { o.visible = false; o.frustumCulled = false; this.group.add(o); }
+  }
+
+  /** Shows a street from a to b (with rings at both ends), a box for a building, or nothing. */
+  set(city: City, road: { ax: number; az: number; bx: number; bz: number } | null, spot: { x: number; z: number; w: number; d: number; ang: number } | null) {
+    const key = JSON.stringify([road, spot]);
+    if (key === this.key) return;
+    this.key = key;
+    this.ribbon.visible = !!road;
+    this.rings[0].visible = !!road || !!spot;
+    this.rings[1].visible = !!road;
+    this.box.visible = !!spot;
+    if (road) {
+      const n = 24, px: number[] = [], pz: number[] = [], py: number[] = [];
+      for (let i = 0; i <= n; i++) {
+        const x = road.ax + (road.bx - road.ax) * (i / n), z = road.az + (road.bz - road.az) * (i / n);
+        px.push(x); pz.push(z); py.push(Math.max(city.terrain.heightAt(x, z), 0.6) + 0.3);
+      }
+      const pos = new Float32Array((n + 1) * 6), idx: number[] = [];
+      for (let i = 0; i <= n; i++) {
+        const a = Math.max(0, i - 1), b = Math.min(n, i + 1);
+        let tx = px[b] - px[a], tz = pz[b] - pz[a];
+        const l = Math.hypot(tx, tz) || 1;
+        tx /= l; tz /= l;
+        pos.set([px[i] + tz * 4, py[i], pz[i] - tx * 4, px[i] - tz * 4, py[i], pz[i] + tx * 4], i * 6);
+        if (i > 0) idx.push(i * 2 - 2, i * 2, i * 2 + 1, i * 2 - 2, i * 2 + 1, i * 2 - 1);
+      }
+      const g = this.ribbon.geometry;
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      this.rings[0].position.set(road.ax, Math.max(city.terrain.heightAt(road.ax, road.az), 0.6) + 1.2, road.az);
+      this.rings[1].position.set(road.bx, Math.max(city.terrain.heightAt(road.bx, road.bz), 0.6) + 1.2, road.bz);
+    }
+    if (spot) {
+      if (!road) this.rings[0].position.set(spot.x, city.terrain.heightAt(spot.x, spot.z) + 1.2, spot.z);
+      this.box.position.set(spot.x, city.terrain.heightAt(spot.x, spot.z) - 0.5, spot.z);
+      this.box.rotation.set(0, -spot.ang, 0);
+      this.box.scale.set(spot.w, 6, spot.d);
+    }
+  }
+
+  /** Every frame: the rings and the box pulse, so the eye finds them. */
+  frame(dt: number, dist: number) {
+    this.time += dt;
+    const k = 0.5 + 0.5 * Math.sin(this.time * 4);
+    const size = Math.max(7, dist * 0.022) * (1 + 0.25 * k);
+    for (const r of this.rings) r.scale.set(size, 1, size);
+    this.ringMat.opacity = 0.65 + 0.35 * k;
+    this.boxMat.opacity = 0.25 + 0.3 * k;
+    this.ribbonMat.opacity = 0.22 + 0.18 * k;
+  }
+}

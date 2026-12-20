@@ -9,12 +9,17 @@ import type { MapSize } from "./sim/defs";
 import type { Lot } from "./sim/lots";
 import type { RSeg } from "./sim/roads";
 import { deleteCity, freeSlot, loadCity, saveCity } from "./sim/save";
-import { achievementInfo, insideToki, sendAchievement, sendEvent, sendScore } from "./toki";
+import { SHARE_LIMIT, packCity, unpackCity } from "./sim/share";
+import { ShareState, achievementInfo, errorKey, getCity, insideToki, onCreationOpened, onShareState, sendAchievement, sendEvent, sendScore, shareCity } from "./toki";
 import { browserLang, setLang, t } from "./ui/i18n";
-import { Menu, MenuHost } from "./ui/menu";
+import { Menu, MenuHost, NAMES } from "./ui/menu";
 import { GameApi, Settings, UI } from "./ui/ui";
 
 const SETTINGS_KEY = "blocktown.settings";
+/** Set once the player has finished or skipped the guided first town. */
+const GUIDED_KEY = "blocktown.guided";
+/** The slot of a city opened from Toki that is not kept (yet): it is never saved by itself. */
+const VISIT = -1;
 const phone = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
 
 function loadSettings(): Settings {
@@ -32,8 +37,10 @@ class Game implements GameApi, ToolHost, MenuHost {
   controls: Controls;
   audio = new Sound();
   speed = 1;
-  /** The save slot of the city being played; 0 while only the backdrop of the menu is shown. */
+  /** The save slot of the city being played; 0 while only the backdrop of the menu is shown, VISIT for a copy from Toki. */
   slot = 0;
+  shareState: ShareState = "off";
+  guided = (() => { try { return !!localStorage.getItem(GUIDED_KEY); } catch { return false; } })();
   private last = performance.now();
   private uiClock = 0;
   private saveClock = 0;
@@ -64,10 +71,14 @@ class Game implements GameApi, ToolHost, MenuHost {
     document.addEventListener("pointerdown", () => this.audio.unlock(), { capture: true });
     this.ui.setVisible(false);
     this.menu.show("main");
+    // Toki: can cities be published here, and was the game opened to show one?
+    onShareState((state) => { this.shareState = state; this.menu.redraw(); });
+    onCreationOpened((id) => { void this.visit(id); });
     requestAnimationFrame((now) => this.loop(now));
   }
 
-  get playing() { return this.slot > 0; }
+  get playing() { return this.slot !== 0; }
+  get visiting() { return this.slot === VISIT; }
 
   /** An empty map to look at behind the menu. */
   private backdrop(seed: number, size: MapSize): City {
@@ -86,7 +97,13 @@ class Game implements GameApi, ToolHost, MenuHost {
       }
     };
     city.onScore = (board, value) => sendScore(board, value);
-    city.onEvent = (name) => sendEvent(name);
+    city.onEvent = (name) => {
+      sendEvent(name);
+      if (name === "guide-done" || name === "guide-skipped") {
+        this.guided = true;
+        try { localStorage.setItem(GUIDED_KEY, "1"); } catch { /* storage is off */ }
+      }
+    };
     this.view.setCity(city);
     this.tools.set({ t: "inspect" });
     this.ui.rebuild();
@@ -101,20 +118,83 @@ class Game implements GameApi, ToolHost, MenuHost {
     this.slot = 0;
     this.city = this.backdrop(seed, size);
     this.view.setCity(this.city);
+    this.view.guide.set(this.city, null, null);
     this.ui.setVisible(false);
   }
 
-  startNew(opts: CityOptions) {
+  startNew(opts: CityOptions, guide = false) {
     const slot = freeSlot();
     if (!slot) { this.menu.show("load"); return; }
-    this.attach(new City(opts), slot);
+    const city = new City(opts);
+    if (guide && opts.mode !== "chill") city.guide = 0;
+    this.attach(city, slot);
     sendEvent("city-founded");
-    // Start the view at the highway, where the first road will go.
+    // Start the view at the highway, where the first road will go (the guide has already looked at its own spot).
     const segs = [...this.city.roads.segs.values()];
     const mid = segs[Math.floor(segs.length / 2)];
-    if (mid) this.view.focus(mid.px[0], mid.pz[0], 330, true);
+    if (city.guide < 0 && mid) this.view.focus(mid.px[0], mid.pz[0], 330, true);
     this.saveNow(true);
     this.enter();
+    if (city.guide >= 0) this.ui.guide.relook();
+    this.view.cam = { ...this.view.goal };
+  }
+
+  /** The big button for new players: a guided town with sensible defaults, no questions asked. */
+  startGuided() {
+    const seed = Math.floor(Math.random() * 900000) + 100000;
+    this.startNew({ name: NAMES[Math.floor(Math.random() * NAMES.length)], seed, size: "medium", mode: "normal" }, true);
+  }
+
+  /** Opens a city someone published on Toki, as a copy to look at and build on. */
+  async visit(id: string) {
+    try {
+      const c = await getCity(id);
+      if (!c.data) throw Object.assign(new Error("no data"), { code: "gone" });
+      const city = await unpackCity(c.data, id);
+      if (c.name) city.name = c.name.slice(0, 40);
+      if (this.playing) this.saveNow(true);
+      this.attach(city, VISIT);
+      let x = 0, z = 0, n = 0;
+      for (const lot of city.lots.lots.values()) if (lot.kind) { x += lot.x; z += lot.z; n++; }
+      if (n) this.view.focus(x / n, z / n, 480, true);
+      this.enter();
+      sendEvent("city-visited");
+      this.ui.toast("toki.visiting", "info", { name: city.name });
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      this.ui.toast(code ? errorKey(err) : "err.broken", "bad");
+    }
+  }
+
+  /** Keeps the city being visited as one of the player's own. */
+  keepCopy() {
+    if (!this.visiting) return;
+    const slot = freeSlot();
+    if (!slot) { this.ui.toast("toki.noSlot", "warn"); this.menu.show("load"); return; }
+    this.slot = slot;
+    this.saveNow(true);
+    this.ui.toast("toki.kept", "good");
+    this.sound("notify");
+    this.menu.redraw();
+  }
+
+  cityName() { return this.city.name; }
+  picture() { return this.view.snapshot(480, 270); }
+
+  /** Publishes the open city on Toki. Resolves to "" or the text key of what went wrong. */
+  async publish(name: string): Promise<string> {
+    try {
+      const data = await packCity(this.city);
+      if (data.length > SHARE_LIMIT) return "err.too_big";
+      await shareCity(name, data, this.picture(), this.city.from || null);
+      sendEvent("city-shared");
+      sendAchievement("shared");
+      this.ui.toast("toki.published", "good", { name });
+      this.sound("achievement");
+      return "";
+    } catch (err) {
+      return errorKey(err);
+    }
   }
 
   load(slot: number) {
@@ -127,6 +207,7 @@ class Game implements GameApi, ToolHost, MenuHost {
     for (const lot of city.lots.lots.values()) if (lot.kind) { x += lot.x; z += lot.z; n++; }
     if (n) this.view.focus(x / n, z / n, 420, true);
     this.enter();
+    if (city.guide >= 0) { this.ui.guide.relook(); this.view.cam = { ...this.view.goal }; }
     this.ui.toast("note.welcomeBack", "info", { name: city.name });
   }
 
@@ -208,7 +289,7 @@ class Game implements GameApi, ToolHost, MenuHost {
   }
 
   saveNow(quiet = false) {
-    if (!this.playing) return;
+    if (!this.playing || this.visiting) return;
     const why = saveCity(this.city, this.slot);
     if (why) this.ui.toast(why === "full" ? "note.saveFull" : "note.saveError", "bad");
     else if (!quiet) { this.ui.toast("note.saved", "good"); this.sound("notify"); }

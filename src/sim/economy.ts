@@ -1,7 +1,8 @@
 // The city's inner workings, worked out once a game hour: power and water, who lives and works where,
 // how happy people are, what gets built next, and the money.
-import { BUDGET_CATS, BUS, Kind, METRO, PLACE_BY_KIND, ROADS, SERVICE_JOB_MIX, ZONES, Zone, jobMix } from "./defs";
+import { BUDGET_CATS, BUS, Kind, METRO, PLACE_BY_KIND, ROADS, SERVICE_JOB_MIX, TOURISM, ZONES, Zone, jobMix } from "./defs";
 import type { City } from "./city";
+import { landmarkLot } from "./landmarks";
 import { LF, Lot, isZoned } from "./lots";
 import { clamp, clamp01 } from "./util";
 
@@ -205,6 +206,8 @@ export function census(city: City) {
   const jobsOk = 1 - clamp01(unemployment * 6);
   const shopsOk = pop > 60 ? clamp01(cCap / (pop * 0.1 + 1)) : 1;
   const taxPain = city.taxes.r > 9 ? (city.taxes.r - 9) * 0.02 : (city.taxes.r - 9) * 0.008;
+  // After a big match or show the whole city is in a good mood for a while.
+  const cheer = 0.06 * (city.count.cheer ?? 0);
   let happySum = 0, happyN = 0;
   for (const lot of city.homes) {
     let h = 0.42;
@@ -213,7 +216,7 @@ export function census(city: City) {
     h += 0.05 * (act.safety ? maps.at("fire", lot.x, lot.z) : 0.6);
     h += 0.07 * (act.edu ? Math.max(maps.at("school", lot.x, lot.z), maps.at("high", lot.x, lot.z)) : 0.6);
     h += 0.13 * (parks ? maps.at("charm", lot.x, lot.z) : 0.5);
-    h += 0.08 * jobsOk + 0.06 * shopsOk + 0.08 * clamp01((lot.access - 0.3) / 0.7);
+    h += 0.08 * jobsOk + 0.06 * shopsOk + 0.08 * clamp01((lot.access - 0.3) / 0.7) + cheer;
     let bad = 0.3 * maps.at("pollution", lot.x, lot.z) + 0.1 * maps.at("noise", lot.x, lot.z);
     if (act.garbage) bad += 0.12 * (1 - garbageOk);
     if (waterOn && !(lot.flags & LF.Sewage)) bad += 0.15;
@@ -254,11 +257,14 @@ export function demand(city: City) {
   if (pop < 160) r = Math.max(r, 0.65);
   // Homes that are built but not lived in yet: no need for more.
   if (st.homes > 60 && pop < st.homes * 0.55) r = Math.min(r, -0.05);
-  const cWant = pop * 0.135;
+  // Tourists shop too.
+  const cWant = pop * 0.135 + st.tourists * 0.03;
   const c = clamp((cWant - st.cCap) / Math.max(18, cWant * 0.3), -1, 1) - pain(t.c);
-  const officeShare = city.unlocked(ZONES[Zone.Office].unlock) ? clamp((city.edu[2] + city.edu[3]) * 1.1, 0.08, 0.6) : 0;
+  // A tower full of offices and an airport bring firms; a harbour brings factories.
+  const tower = landmarkLot(city, Kind.SkyTower) ? 0.08 : 0, airport = landmarkLot(city, Kind.Airport) ? 0.05 : 0;
+  const officeShare = city.unlocked(ZONES[Zone.Office].unlock) ? clamp((city.edu[2] + city.edu[3]) * 1.1 + tower + airport, 0.08, 0.65) : 0;
   const otherWant = Math.max(0, workers * 1.06 - Math.min(cWant, st.cCap + 20) - st.sJobs);
-  const iWant = otherWant * (1 - officeShare), oWant = otherWant * officeShare;
+  const iWant = otherWant * (1 - officeShare) * (landmarkLot(city, Kind.Harbour) ? 1.12 : 1), oWant = otherWant * officeShare;
   const i = clamp((iWant - st.iCap) / Math.max(30, iWant * 0.3), -1, 1) - pain(t.i);
   const o = officeShare > 0 ? clamp((oWant - st.oCap) / Math.max(30, oWant * 0.3), -1, 1) - pain(t.o) : -1;
   const d = city.demand, k = 0.35;
@@ -271,7 +277,7 @@ export function demand(city: City) {
 /** Taxes in, upkeep out. */
 export function budget(city: City) {
   const st = city.stats, rules = city.modeRules(), t = city.taxes;
-  const inc: Record<string, number> = { r: 0, c: 0, i: 0, o: 0, fares: 0, trade: 0 };
+  const inc: Record<string, number> = { r: 0, c: 0, i: 0, o: 0, fares: 0, trade: 0, tourism: 0 };
   const exp: Record<string, number> = { roads: 0, loans: 0 };
   for (const cat of BUDGET_CATS) exp[cat] = 0;
 
@@ -284,7 +290,10 @@ export function budget(city: City) {
   const goodsExtra = Math.max(0, st.goodsMake - st.goodsNeed);
   st.exports = rawExtra + goodsExtra;
   st.imports = rawNeedSum - rawLocal + Math.max(0, st.goodsNeed - st.goodsMake);
-  inc.trade = rawExtra * 0.9 + goodsExtra * 0.45;
+  // Ships and planes carry what the city sells further, for better prices.
+  const port = (landmarkLot(city, Kind.Harbour) ? 0.35 : 0) + (landmarkLot(city, Kind.Airport) ? 0.25 : 0);
+  inc.trade = (rawExtra * 0.9 + goodsExtra * 0.45) * (1 + port);
+  inc.tourism = st.tourists * TOURISM.spend;
   city.count.exported = (city.count.exported ?? 0) + st.exports / 24;
 
   for (const lot of city.lots.lots.values()) {

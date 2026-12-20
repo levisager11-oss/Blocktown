@@ -5,8 +5,8 @@ import type { City } from "./city";
 import { clamp01 } from "./util";
 
 export const MAP_CELL = 16;
-export type MapName = "police" | "fire" | "health" | "school" | "high" | "charm" | "pollution" | "noise" | "value";
-const NAMES: MapName[] = ["police", "fire", "health", "school", "high", "charm", "pollution", "noise", "value"];
+export type MapName = "police" | "fire" | "health" | "school" | "high" | "charm" | "pollution" | "noise" | "value" | "prestige";
+const NAMES: MapName[] = ["police", "fire", "health", "school", "high", "charm", "pollution", "noise", "value", "prestige"];
 
 export class Maps {
   readonly n: number;
@@ -66,9 +66,11 @@ export class Maps {
       if (!def) continue;
       const works = city.serviceStrength(lot);
       if (def.pollution) this.splat(d.pollution, lot.x, lot.z, def.pollutionRadius ?? 100, def.pollution, false);
-      if (def.noise) this.splat(d.noise, lot.x, lot.z, 60, def.noise * 0.6, false);
+      if (def.noise) this.splat(d.noise, lot.x, lot.z, def.noiseRadius ?? 60, def.noise * 0.6, false);
       if (!def.radius || works <= 0) continue;
       const reach = def.radius * (0.85 + 0.15 * works), power = Math.min(1, works) * 1.15;
+      // A landmark makes the land around it worth more.
+      if (def.prestige) this.splat(d.prestige, lot.x, lot.z, reach, def.prestige * power, true);
       if (def.cat === "police") this.splat(d.police, lot.x, lot.z, reach, power, true);
       else if (def.cat === "fire") this.splat(d.fire, lot.x, lot.z, reach, power, true);
       else if (def.cat === "health") this.splat(d.health, lot.x, lot.z, reach, power, true);
@@ -101,7 +103,7 @@ export class Maps {
         const k = j * n + i;
         d.pollution[k] = clamp01(d.pollution[k]);
         d.noise[k] = clamp01(d.noise[k]);
-        d.value[k] = clamp01(0.24 + base[k] + d.charm[k] * 0.3 + d.police[k] * 0.1 + d.fire[k] * 0.06 + d.health[k] * 0.1 + d.school[k] * 0.1 + d.high[k] * 0.06 - d.pollution[k] * 0.55 - d.noise[k] * 0.16);
+        d.value[k] = clamp01(0.24 + base[k] + d.charm[k] * 0.3 + d.prestige[k] * 0.35 + d.police[k] * 0.1 + d.fire[k] * 0.06 + d.health[k] * 0.1 + d.school[k] * 0.1 + d.high[k] * 0.06 - d.pollution[k] * 0.55 - d.noise[k] * 0.16);
       }
   }
 }

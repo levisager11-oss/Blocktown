@@ -9,7 +9,7 @@ let numbers = new Intl.NumberFormat("en");
 
 export function setLang(l: Lang) {
   lang = l;
-  numbers = new Intl.NumberFormat(l === "de" ? "de-CH" : "en");
+  numbers = new Intl.NumberFormat(l === "de" ? "de-DE" : "en");
   document.documentElement.lang = l;
 }
 export const getLang = () => lang;

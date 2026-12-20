@@ -1,8 +1,9 @@
 // Traffic: cars, lorries, buses and fire engines that really drive from door to door. Each one looks for
 // the quickest way, queues behind the one in front and waits its turn at crossings, so jams build up
 // where too many want through.
-import { ROADS } from "./defs";
+import { DAY_SECONDS, ROADS, TOURISM } from "./defs";
 import type { City } from "./city";
+import { crowdTraffic } from "./landmarks";
 import type { Lot } from "./lots";
 import type { RNode, RSeg } from "./roads";
 import type { Line } from "./transit";
@@ -54,6 +55,8 @@ export class Traffic {
   private now = 0;
   private carAcc = 0;
   private truckAcc = 0;
+  private tourAcc = 0;
+  private crowdAcc = 0;
   private dirty = false;
   // Search data, one slot per crossing.
   private index = new Map<number, number>();
@@ -257,6 +260,33 @@ export class Traffic {
       this.carAcc -= 1;
       if (this.agents.length < this.cap * 1.15) this.trip(w);
     }
+    // Tourists drive in over the highway to the landmarks, by day.
+    const lm = city.landmarks;
+    if (lm.length && st.tourists > 0 && city.hour > 7 && city.hour < 21) {
+      this.tourAcc += (st.tourists * TOURISM.byCar * 1.4 / DAY_SECONDS) * dt / w;
+      guard = 0;
+      while (this.tourAcc >= 1 && guard++ < 10) {
+        this.tourAcc -= 1;
+        const lot = lm[Math.floor(Math.random() * lm.length)], from = this.outside(), to = this.endOf(lot);
+        if (from && to && city.lots.lots.has(lot.id) && this.agents.length < this.cap * 1.2) this.launch(Veh.Car, from, to, w, null, lot);
+      }
+    }
+    // Fans drive to a match, and home again afterwards: the roads round the stadium fill up.
+    const crowd = crowdTraffic(city);
+    if (crowd) {
+      const cw = clamp(Math.abs(crowd.rate) * this.avgTrip / this.cap * 2, 1, 8);
+      this.crowdAcc += Math.abs(crowd.rate) * dt / cw;
+      guard = 0;
+      while (this.crowdAcc >= 1 && guard++ < 30) {
+        this.crowdAcc -= 1;
+        if (this.agents.length >= this.cap * 1.3) continue;
+        const home = Math.random() < 0.75 ? city.homes[Math.floor(Math.random() * city.homes.length)] : null;
+        const other = home ? this.endOf(home) : this.outside(), venue = this.endOf(crowd.lot);
+        if (!other || !venue) continue;
+        if (crowd.rate > 0) this.launch(Veh.Car, other, venue, cw, home, crowd.lot);
+        else this.launch(Veh.Car, venue, other, cw, crowd.lot, home);
+      }
+    } else this.crowdAcc = 0;
     const freight = (st.iJobs + st.cJobs * 0.5) * 0.0003 * (0.4 + 0.6 * Math.min(1.3, profile));
     const tw = clamp(w * 0.7, 1, 5);
     this.truckAcc += (freight * dt) / tw;
