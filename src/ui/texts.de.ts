@@ -248,4 +248,6 @@ export const de: Record<string, string> = {
   "err.name": "Dieser Name ist nicht erlaubt. Bitte wähle einen anderen.", "err.gone": "Diese Stadt wurde entfernt.",
   "err.busy": "Toki ist gerade beschäftigt. Versuch es gleich nochmal.", "err.error": "Etwas ist schiefgegangen. Bitte versuch es nochmal.", "err.broken": "Diese Stadt konnte nicht geöffnet werden.",
   "help.landmarks": "Wahrzeichen und Ziele", "help.landmarks.t": "Wachsende Städte schalten sechs Wahrzeichen frei, je eins: ein Denkmal, eine Arena, einen Hafen, ein Stadion, einen Himmelsturm und einen Flughafen. Sie bringen Touristen und Geld, machen den Boden mehr wert, und in Arena und Stadion gibt es Spiele, die die Strassen füllen. Die Stadtziele (die Zielscheibe oben) zeigen, was als Nächstes kommt.",
+  "offer.title": "Neu: eine geführte erste Stadt", "offer.text": "Probierst du sie aus? Eine kurze Tour mit einer Belohnung für jeden Schritt. Deine Städte bleiben, wie sie sind.",
+  "offer.try": "Ausprobieren", "offer.no": "Nein danke",
 };

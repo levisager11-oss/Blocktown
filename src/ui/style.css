@@ -346,6 +346,12 @@ select option { background: var(--surface-solid); }
 .good-note { color: #b8f5d0; background: rgba(69, 212, 131, 0.14); border: 1px solid rgba(69, 212, 131, 0.35); border-radius: 11px; padding: 8px 11px; font-size: 13.5px; }
 .ptitle-ic { font-size: 20px; color: var(--gold); }
 
+/* ---------- the one-time offer of the guided town ---------- */
+.offer { display: flex; flex-direction: column; gap: 6px; padding: 11px 12px; border-radius: 14px; background: rgba(255, 210, 90, 0.1); border: 1px solid rgba(255, 210, 90, 0.45); }
+.offer b { display: flex; align-items: center; gap: 7px; font-size: 15px; } .offer b .ic { color: var(--gold); font-size: 17px; }
+.offer p { margin: 0; font-size: 13px; color: var(--dim); line-height: 1.35; }
+.offer .row { display: flex; gap: 6px; margin-top: 2px; } .offer .row button { flex: 1; padding: 8px 10px; font-size: 14px; font-weight: 700; }
+
 /* ---------- cities on Toki ---------- */
 .menu-card.toki { width: min(640px, 100%); }
 .pick.tabs button { text-align: center; font-weight: 700; padding: 8px 10px; }
@@ -448,6 +454,18 @@ select option { background: var(--surface-solid); }
 }
 @media (max-height: 520px) and (max-width: 700px) {
   .menu-card.main .menu-list { grid-template-columns: 1fr; }
+}
+@media (max-height: 520px) {
+  .offer { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 8px; gap: 4px 8px; }
+  .offer p { display: none; } .offer b { flex: 1 1 auto; font-size: 14px; }
+  .offer .row { margin: 0; flex: 1 1 auto; } .offer .row button { padding: 6px 10px; font-size: 13px; }
+}
+/* Toki's small box: the start menu in two columns, without the tagline, so it fits. */
+@media (max-height: 360px) {
+  .logo p { display: none; } .logo { margin-bottom: 0; } .logo h1 { font-size: 26px; }
+  .menu-card { padding: 10px; gap: 6px; }
+  .menu-card.main .menu-list { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .menu-card.main .menu-btn-big { padding: 6px 8px; font-size: 13.5px; } .menu-card.main .menu-btn-big.hero { padding: 7px 10px; font-size: 15px; }
 }
 
 /* ---------- short screens: the guide card says what to do, so the tip only shows when it has a button ---------- */
