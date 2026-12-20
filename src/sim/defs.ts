@@ -11,17 +11,33 @@ export const MAP_SIZES = { small: 128, medium: 176, large: 232 } as const;
 export type MapSize = keyof typeof MAP_SIZES;
 
 // ---------------------------------------------------------------- roads
-export const enum Road { Street = 0, Avenue = 1, Highway = 2 }
+export const enum Road { Street = 0, Avenue = 1, Highway = 2, OneWay = 3, OneWayAvenue = 4, TramAvenue = 5, Ring = 6 }
 export interface RoadDef {
   key: string; width: number; lanes: number; speed: number; cost: number; upkeep: number; zones: boolean;
   minRadius: number; unlock: number; noise: number;
+  /** Traffic only runs from the road's start to its end. */
+  oneway?: boolean;
+  /** Has tram tracks in the middle. */
+  tram?: boolean;
+  /** Not drawn by hand (the ring of a roundabout). */
+  hidden?: boolean;
 }
 export const ROADS: RoadDef[] = [
   { key: "street", width: 8, lanes: 1, speed: 13, cost: 12, upkeep: 0.012, zones: true, minRadius: 9, unlock: 0, noise: 0.5 },
   { key: "avenue", width: 14, lanes: 2, speed: 17, cost: 28, upkeep: 0.028, zones: true, minRadius: 14, unlock: 3, noise: 0.8 },
   { key: "highway", width: 18, lanes: 2, speed: 30, cost: 60, upkeep: 0.06, zones: false, minRadius: 34, unlock: 6, noise: 1.2 },
+  { key: "oneway", width: 8, lanes: 2, speed: 14, cost: 14, upkeep: 0.014, zones: true, minRadius: 9, unlock: 2, noise: 0.5, oneway: true },
+  { key: "onewayAvenue", width: 14, lanes: 3, speed: 18, cost: 32, upkeep: 0.03, zones: true, minRadius: 14, unlock: 4, noise: 0.8, oneway: true },
+  { key: "tramAvenue", width: 16, lanes: 2, speed: 16, cost: 46, upkeep: 0.04, zones: true, minRadius: 18, unlock: 5, noise: 0.7, tram: true },
+  { key: "ring", width: 9, lanes: 2, speed: 9, cost: 22, upkeep: 0.02, zones: false, minRadius: 6, unlock: 3, noise: 0.4, oneway: true, hidden: true },
 ];
+/** The kinds of road a player can draw, in the order the tools show them. */
+export const DRAWN_ROADS = [Road.Street, Road.OneWay, Road.Avenue, Road.OneWayAvenue, Road.TramAvenue, Road.Highway];
 export const BRIDGE_COST = 3.5; // bridges cost this many times a road on land
+export const TUNNEL_COST = 4.5; // tunnels cost this many times a road on land
+/** How deep under the ground a tunnel has to be before it passes under things instead of meeting them. */
+export const TUNNEL_DEPTH = 2.2;
+export const ROUNDABOUT = { radius: 14, cost: 2600, unlock: 3 };
 export const BRIDGE_HEIGHT = 2.6; // how high a road stays above the water
 export const LOT_SETBACK = 9.5; // from the middle of the road to the front of a plot
 export const LOT_W = 14;
@@ -77,6 +93,8 @@ export const enum Kind {
   BusDepot = 60, Metro = 61,
   // Landmarks: one of each per city.
   Arena = 62, Monument = 63, SkyTower = 64, Harbour = 65, Airport = 66,
+  TramDepot = 68,
+  CityHall = 70, Ferris = 72, TvTower = 73, Cathedral = 75, Opera = 77, Space = 79,
 }
 export type Cat = "power" | "water" | "garbage" | "police" | "fire" | "health" | "edu" | "parks" | "transit";
 export interface PlaceDef {
@@ -103,6 +121,8 @@ export interface PlaceDef {
   noiseRadius?: number;
   /** Matches or shows: every `every` days from `start` o'clock for `hours`, up to `crowd` fans paying `ticket` each. */
   venue?: { every: number; start: number; hours: number; crowd: number; ticket: number };
+  /** Landmarks with a power of their own: every home a little happier, all taxes up by a share, offices wanted more. */
+  happy?: number; taxBonus?: number; offices?: number;
 }
 export const PLACE: PlaceDef[] = [
   { kind: Kind.Wind, key: "wind", cat: "power", w: 12, d: 12, cost: 3200, upkeep: 30, jobs: 1, makesPower: 130, unlock: 0, noise: 0.25 },
@@ -138,18 +158,26 @@ export const PLACE: PlaceDef[] = [
   { kind: Kind.BigPark, key: "bigPark", cat: "parks", w: 44, d: 34, cost: 7800, upkeep: 75, jobs: 3, radius: 230, charm: 0.85, unlock: 5 },
 
   { kind: Kind.BusDepot, key: "busDepot", cat: "transit", w: 30, d: 24, cost: 7000, upkeep: 90, jobs: 12, power: 10, water: 3, unlock: 4, noise: 0.3 },
+  { kind: Kind.TramDepot, key: "tramDepot", cat: "transit", w: 34, d: 26, cost: 12000, upkeep: 120, jobs: 14, power: 24, water: 3, unlock: 5, noise: 0.3 },
   { kind: Kind.Metro, key: "metro", cat: "transit", w: 16, d: 14, cost: 9500, upkeep: 85, jobs: 6, power: 30, unlock: 7 },
 
   // Landmarks, in the order they unlock.
+  { kind: Kind.CityHall, key: "cityHall", cat: "parks", w: 32, d: 26, cost: 18000, upkeep: 140, jobs: 24, power: 14, water: 6, radius: 220, charm: 0.5, prestige: 0.3, tourists: 30, happy: 0.02, taxBonus: 0.05, landmark: true, unlock: 2 },
   { kind: Kind.Monument, key: "monument", cat: "parks", w: 24, d: 24, cost: 16000, upkeep: 70, jobs: 2, radius: 280, charm: 0.75, prestige: 0.55, tourists: 60, landmark: true, unlock: 3 },
   { kind: Kind.Arena, key: "arena", cat: "parks", w: 40, d: 34, cost: 32000, upkeep: 240, jobs: 24, power: 30, water: 8, radius: 330, charm: 0.45, tourists: 90, landmark: true, unlock: 5, noise: 0.4,
     venue: { every: 2, start: 18, hours: 6, crowd: 6000, ticket: 1.4 } },
+  { kind: Kind.Ferris, key: "ferris", cat: "parks", w: 40, d: 32, cost: 32000, upkeep: 230, jobs: 26, power: 30, water: 6, radius: 300, charm: 0.85, tourists: 160, landmark: true, unlock: 4, noise: 0.35 },
+  { kind: Kind.TvTower, key: "tvTower", cat: "parks", w: 22, d: 22, cost: 45000, upkeep: 260, jobs: 12, power: 40, radius: 620, charm: 0.3, prestige: 0.6, tourists: 180, landmark: true, unlock: 6 },
   { kind: Kind.Harbour, key: "harbour", cat: "transit", w: 48, d: 34, cost: 48000, upkeep: 320, jobs: 60, power: 30, water: 6, shore: true, avenue: true, tourists: 140, landmark: true, unlock: 6,
     noise: 0.6, pollution: 0.3, pollutionRadius: 100 },
   { kind: Kind.Stadium, key: "stadium", cat: "parks", w: 56, d: 46, cost: 42000, upkeep: 380, jobs: 30, power: 40, water: 12, radius: 520, charm: 0.7, tourists: 150, landmark: true, unlock: 7, noise: 0.5,
     venue: { every: 3, start: 13, hours: 6, crowd: 30000, ticket: 1.1 } },
   { kind: Kind.SkyTower, key: "skyTower", cat: "parks", w: 30, d: 30, cost: 85000, upkeep: 420, jobs: 140, power: 60, water: 20, radius: 430, charm: 0.6, prestige: 0.85, tourists: 260, landmark: true, unlock: 8 },
+  { kind: Kind.Cathedral, key: "cathedral", cat: "parks", w: 34, d: 44, cost: 52000, upkeep: 200, jobs: 12, power: 16, water: 4, radius: 360, charm: 0.9, prestige: 0.4, tourists: 200, happy: 0.02, landmark: true, unlock: 7 },
   { kind: Kind.Airport, key: "airport", cat: "transit", w: 104, d: 64, cost: 140000, upkeep: 900, jobs: 160, power: 80, water: 20, avenue: true, tourists: 400, landmark: true, unlock: 9, noise: 1, noiseRadius: 190 },
+  { kind: Kind.Opera, key: "opera", cat: "parks", w: 44, d: 36, cost: 90000, upkeep: 520, jobs: 40, power: 40, water: 10, radius: 420, charm: 0.9, prestige: 0.5, tourists: 220, happy: 0.02, landmark: true, unlock: 9,
+    venue: { every: 2, start: 19, hours: 4, crowd: 2500, ticket: 2.4 } },
+  { kind: Kind.Space, key: "space", cat: "edu", w: 92, d: 70, cost: 400000, upkeep: 2000, jobs: 400, power: 200, water: 50, seats: 1600, radius: 900, tourists: 600, landmark: true, unlock: 11, noise: 0.5, noiseRadius: 140 },
 ];
 export const PLACE_BY_KIND = new Map<number, PlaceDef>(PLACE.map((p) => [p.kind, p]));
 export const LANDMARKS = PLACE.filter((p) => p.landmark);
@@ -158,13 +186,14 @@ export const TOURISM = { spend: 1.6, byCar: 0.25 };
 
 export const BUS = { stopCost: 180, busUpkeep: 22, busSeats: 420, busesPerDepot: 16, reach: 95, speed: 11, fare: 0.55 };
 export const METRO = { trackCost: 22, trainUpkeep: 60, trainSeats: 2600, reach: 150, speed: 28, fare: 0.7 };
+export const TRAM = { stopCost: 400, tramUpkeep: 40, tramSeats: 1100, tramsPerDepot: 10, reach: 115, fare: 0.6 };
 
 // ---------------------------------------------------------------- milestones
 /** How many citizens a city needs for each step. Each step unlocks new things. */
 export const MILESTONES = [0, 120, 350, 800, 1600, 3200, 6000, 10000, 16000, 26000, 42000, 68000, 100000];
 export const MILESTONE_REWARD = [0, 4000, 6000, 9000, 14000, 20000, 28000, 40000, 55000, 75000, 100000, 130000, 170000];
 /** What else each step unlocks (besides the buildings, roads and zones whose `unlock` names it). */
-export const FEATURE_UNLOCK = { water: 1, garbage: 2, budget: 2, loans: 2, health: 2, edu: 2, safety: 3, fires: 3, transit: 4, industry: 4, storms: 5, metro: 7 };
+export const FEATURE_UNLOCK = { water: 1, garbage: 2, budget: 2, loans: 2, health: 2, edu: 2, safety: 3, fires: 3, transit: 4, industry: 4, storms: 5, metro: 7, roundabout: 3, tram: 5, tunnel: 6 };
 
 export const START_MONEY: Record<Mode, number> = { chill: 0, normal: 60000, hard: 36000 };
 export const MODE = {

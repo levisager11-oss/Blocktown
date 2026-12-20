@@ -80,7 +80,7 @@ export function landmarkHour(city: City) {
     const fans = Math.round(Math.min(v.crowd, st.pop * 0.42 + tourists * 2) * (0.75 + 0.25 * st.happy));
     if (fans < 200) continue;
     city.happening = { lot: lot.id, kind: lot.kind, start: hour, end: hour + v.hours, crowd: fans };
-    city.emit("note.match", "good", { name: "@lm.at." + def.key, n: fans }, { x: lot.x, z: lot.z });
+    city.emit(def.kind === Kind.Opera ? "note.show" : "note.match", "good", { name: "@lm.at." + def.key, n: fans }, { x: lot.x, z: lot.z });
     break;
   }
 }
@@ -91,10 +91,12 @@ function finish(city: City, ev: Happening, lot: Lot) {
   if (!def?.venue) return;
   const money = Math.round(ev.crowd * def.venue.ticket * city.modeRules().income);
   if (!city.chill) city.money += money;
-  city.bump("matches");
+  if (def.kind !== Kind.Opera) city.bump("matches");
   city.best.crowd = Math.max(city.best.crowd ?? 0, ev.crowd);
   city.count.cheer = clamp01(Math.max(city.count.cheer ?? 0, 0.4 + ev.crowd / 25000));
-  city.emit(city.chill ? "note.matchOverChill" : "note.matchOver", "good", { name: "@lm.at." + def.key, n: ev.crowd, money }, { x: lot.x, z: lot.z });
+  const show = def.kind === Kind.Opera;
+  if (show) city.bump("shows");
+  city.emit(show ? (city.chill ? "note.showOverChill" : "note.showOver") : city.chill ? "note.matchOverChill" : "note.matchOver", "good", { name: "@lm.at." + def.key, n: ev.crowd, money }, { x: lot.x, z: lot.z });
 }
 
 /** Once a day: the tourists of the day go into the records. */
