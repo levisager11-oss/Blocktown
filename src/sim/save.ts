@@ -3,6 +3,7 @@
 import { Cat, MapSize, Mode, Road } from "./defs";
 import { City } from "./city";
 import { census, utilities } from "./economy";
+import { findLandmarks } from "./landmarks";
 import { LF } from "./lots";
 import type { Sky } from "./weather";
 
@@ -34,6 +35,8 @@ export interface SaveData {
   weather: { sky: Sky; cloud: number; rain: number; wind: number; fog: number; snow: number; left: number; heat: number; cold: number };
   lines: { metro: boolean; vehicles: number; color: number; riders: number; stops: number[] }[];
   flow: number; nodes: string; segs: string; lots: string;
+  /** Since 2.0: the step of the guided first town (-1 or missing: none), and the Toki creation the city was copied from. */
+  guide?: number; from?: string;
 }
 
 const round = (v: number, p = 100) => Math.round(v * p) / p;
@@ -90,6 +93,8 @@ export function serialize(city: City): string {
     lines: city.transit.lines.map((l) => ({ metro: l.metro, vehicles: l.vehicles, color: l.color, riders: Math.round(l.riders), stops: l.stops.flatMap((s) => [round(s.x, 10), round(s.z, 10)]) })),
     flow: round(city.traffic.flow), nodes: toBase64(nb), segs: toBase64(sb), lots: toBase64(lb),
   };
+  if (city.guide >= 0) data.guide = city.guide;
+  if (city.from) data.from = city.from;
   return JSON.stringify(data);
 }
 
@@ -156,10 +161,13 @@ export function deserialize(text: string): City {
   (city.transit as unknown as { next: number }).next = city.transit.lines.length + 1;
   city.transit.version++;
   city.traffic.flow = d.flow ?? 1;
+  city.guide = typeof d.guide === "number" ? d.guide : -1;
+  city.from = typeof d.from === "string" ? d.from : "";
   // Work out the state of things once, so the numbers on screen are right from the first moment.
   city.maps.recompute(city);
   utilities(city);
   census(city);
+  findLandmarks(city);
   city.look++;
   return city;
 }

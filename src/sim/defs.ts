@@ -75,6 +75,8 @@ export const enum Kind {
   School = 50, HighSchool = 51, University = 52,
   Park = 55, Playground = 56, BigPark = 57, Plaza = 58, Stadium = 59,
   BusDepot = 60, Metro = 61,
+  // Landmarks: one of each per city.
+  Arena = 62, Monument = 63, SkyTower = 64, Harbour = 65, Airport = 66,
 }
 export type Cat = "power" | "water" | "garbage" | "police" | "fire" | "health" | "edu" | "parks" | "transit";
 export interface PlaceDef {
@@ -89,6 +91,18 @@ export interface PlaceDef {
   shore?: boolean;
   /** How much nicer it makes the land around it. */
   charm?: number;
+  /** A landmark: only one per city, it draws tourists and has its own toolbar group. */
+  landmark?: boolean;
+  /** Visitors from out of town it draws a day (landmarks). */
+  tourists?: number;
+  /** How much it raises what the land around it is worth (within `radius`). */
+  prestige?: number;
+  /** Needs an avenue in front of it (big landmarks need good roads). */
+  avenue?: boolean;
+  /** How far its noise carries, when that is further than usual. */
+  noiseRadius?: number;
+  /** Matches or shows: every `every` days from `start` o'clock for `hours`, up to `crowd` fans paying `ticket` each. */
+  venue?: { every: number; start: number; hours: number; crowd: number; ticket: number };
 }
 export const PLACE: PlaceDef[] = [
   { kind: Kind.Wind, key: "wind", cat: "power", w: 12, d: 12, cost: 3200, upkeep: 30, jobs: 1, makesPower: 130, unlock: 0, noise: 0.25 },
@@ -122,12 +136,25 @@ export const PLACE: PlaceDef[] = [
   { kind: Kind.Playground, key: "playground", cat: "parks", w: 14, d: 16, cost: 1100, upkeep: 16, jobs: 0, radius: 110, charm: 0.55, unlock: 3 },
   { kind: Kind.Plaza, key: "plaza", cat: "parks", w: 22, d: 20, cost: 2600, upkeep: 30, jobs: 1, radius: 140, charm: 0.6, unlock: 4 },
   { kind: Kind.BigPark, key: "bigPark", cat: "parks", w: 44, d: 34, cost: 7800, upkeep: 75, jobs: 3, radius: 230, charm: 0.85, unlock: 5 },
-  { kind: Kind.Stadium, key: "stadium", cat: "parks", w: 56, d: 46, cost: 42000, upkeep: 380, jobs: 30, power: 40, water: 12, radius: 520, charm: 0.7, unlock: 7, noise: 0.5 },
 
   { kind: Kind.BusDepot, key: "busDepot", cat: "transit", w: 30, d: 24, cost: 7000, upkeep: 90, jobs: 12, power: 10, water: 3, unlock: 4, noise: 0.3 },
   { kind: Kind.Metro, key: "metro", cat: "transit", w: 16, d: 14, cost: 9500, upkeep: 85, jobs: 6, power: 30, unlock: 7 },
+
+  // Landmarks, in the order they unlock.
+  { kind: Kind.Monument, key: "monument", cat: "parks", w: 24, d: 24, cost: 16000, upkeep: 70, jobs: 2, radius: 280, charm: 0.75, prestige: 0.55, tourists: 60, landmark: true, unlock: 3 },
+  { kind: Kind.Arena, key: "arena", cat: "parks", w: 40, d: 34, cost: 32000, upkeep: 240, jobs: 24, power: 30, water: 8, radius: 330, charm: 0.45, tourists: 90, landmark: true, unlock: 5, noise: 0.4,
+    venue: { every: 2, start: 18, hours: 6, crowd: 6000, ticket: 1.4 } },
+  { kind: Kind.Harbour, key: "harbour", cat: "transit", w: 48, d: 34, cost: 48000, upkeep: 320, jobs: 60, power: 30, water: 6, shore: true, avenue: true, tourists: 140, landmark: true, unlock: 6,
+    noise: 0.6, pollution: 0.3, pollutionRadius: 100 },
+  { kind: Kind.Stadium, key: "stadium", cat: "parks", w: 56, d: 46, cost: 42000, upkeep: 380, jobs: 30, power: 40, water: 12, radius: 520, charm: 0.7, tourists: 150, landmark: true, unlock: 7, noise: 0.5,
+    venue: { every: 3, start: 13, hours: 6, crowd: 30000, ticket: 1.1 } },
+  { kind: Kind.SkyTower, key: "skyTower", cat: "parks", w: 30, d: 30, cost: 85000, upkeep: 420, jobs: 140, power: 60, water: 20, radius: 430, charm: 0.6, prestige: 0.85, tourists: 260, landmark: true, unlock: 8 },
+  { kind: Kind.Airport, key: "airport", cat: "transit", w: 104, d: 64, cost: 140000, upkeep: 900, jobs: 160, power: 80, water: 20, avenue: true, tourists: 400, landmark: true, unlock: 9, noise: 1, noiseRadius: 190 },
 ];
 export const PLACE_BY_KIND = new Map<number, PlaceDef>(PLACE.map((p) => [p.kind, p]));
+export const LANDMARKS = PLACE.filter((p) => p.landmark);
+/** What a tourist spends in the city in a day, and the share of them who come by car over the highway. */
+export const TOURISM = { spend: 1.6, byCar: 0.25 };
 
 export const BUS = { stopCost: 180, busUpkeep: 22, busSeats: 420, busesPerDepot: 16, reach: 95, speed: 11, fare: 0.55 };
 export const METRO = { trackCost: 22, trainUpkeep: 60, trainSeats: 2600, reach: 150, speed: 28, fare: 0.7 };
