@@ -91,6 +91,7 @@ export class UI {
   private lastMilestone = -1;
   private cutOff = false;
   private bottomEl!: HTMLElement;
+  private hintButtons = false;
   private anyZoned = false;
 
   constructor(readonly game: GameApi) {
@@ -124,7 +125,7 @@ export class UI {
         stat("happy", this.hud.happyIcon, this.hud.happy, null, "hud.happy", () => this.panels.toggle("city")),
         stat("traffic", "car", this.hud.traffic, null, "hud.traffic", () => this.setView(game.view.infoView === "traffic" ? "" : "traffic")),
         demand,
-        h("button", { class: "stat goals-btn", title: t("hud.goals"), "aria-label": t("hud.goals"), onclick: () => { game.sound("click"); this.hud.goalDot.classList.add("hidden"); this.panels.toggle("goals"); } }, icon("target", "ico"), this.hud.goalDot)),
+        h("button", { class: "stat goals-btn", title: t("hud.goals"), "aria-label": t("hud.goals"), onclick: () => { game.sound("click"); this.hud.goalDot.classList.add("hidden"); this.panels.toggle("goals"); } }, icon("target", "gico"), this.hud.goalDot)),
       h("div", { class: "pill time" }, h("div", { class: "clock" }, h("span", { class: "wx" }, this.hud.sky, this.hud.season), this.hud.date, this.hud.clock), speeds));
     this.pad.append(
       ...([["ccw", () => { game.view.goal.yaw += 0.5; }], ["cw", () => { game.view.goal.yaw -= 0.5; }], ["up", () => { game.view.goal.pitch += 0.2; }], ["down", () => { game.view.goal.pitch -= 0.2; }],
@@ -293,6 +294,7 @@ export class UI {
   hintChanged() {
     const hint = this.game.tools.hint();
     this.hint.classList.toggle("hidden", !hint);
+    this.hintButtons = !!hint && hint.buttons.length > 0;
     this.tipChanged();
     if (!hint) return;
     this.hint.classList.toggle("bad", !!hint.bad);
@@ -306,7 +308,7 @@ export class UI {
   private tipChanged() {
     this.tip.classList.toggle("hidden", this.hint.classList.contains("hidden") && this.trayDesc.classList.contains("hidden"));
     // On short screens the guide card stands in for the tip, unless the tip has a button to press (build, cancel).
-    this.tip.classList.toggle("has-btn", !this.hint.classList.contains("hidden") && !!this.hint.querySelector("button"));
+    this.tip.classList.toggle("has-btn", this.hintButtons);
   }
 
   // ------------------------------------------------------------------ messages
@@ -408,7 +410,7 @@ export class UI {
   }
 
   /** How many pixels the interface covers at the top (bar and guide card) and the bottom (tools) of the screen. */
-  freeArea(): { top: number; bottom: number; left: number } {
+  freeArea(): { top: number; bottom: number; left: number; right: number } {
     const g = this.guide.el.getBoundingClientRect(), b = this.bottomEl.getBoundingClientRect();
     const hud = this.root.querySelector(".hud")?.getBoundingClientRect();
     const W = window.innerWidth, H = window.innerHeight;
@@ -418,7 +420,10 @@ export class UI {
       else if (g.right < W * 0.5) left = g.right;
       else top = Math.max(top, g.bottom);
     }
-    return { top, bottom, left };
+    // The camera buttons on the right.
+    const pad = this.pad.getBoundingClientRect();
+    const right = pad.height && pad.left > W / 2 ? W - pad.left : 0;
+    return { top, bottom, left, right };
   }
 
   /** The guide card came or went: the advisor makes room. */

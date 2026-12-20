@@ -112,7 +112,7 @@ export class View {
    * Glides the camera so that all the points show between `top` and `bottom` (pixels kept free at the top and the
    * bottom of the screen, where the interface is), keeping the angle the player looks from.
    */
-  fit(points: { x: number; z: number }[], top: number, bottom: number, left = 0, minDist = 150) {
+  fit(points: { x: number; z: number }[], top: number, bottom: number, left = 0, right = 0, minDist = 150) {
     const city = this.city;
     if (!city || !points.length) return;
     const keep = { ...this.cam }, keepY = this.targetY;
@@ -132,11 +132,11 @@ export class View {
       }
       // Metres on the ground per pixel of the screen, near the middle.
       const mpp = (dist * 2 * Math.tan((this.camera.fov * Math.PI) / 360)) / this.h;
-      const dy = (y0 + y1) / 2 - (top + avail / 2), dx = (x0 + x1) / 2 - (left + this.w) / 2;
+      const dy = (y0 + y1) / 2 - (top + avail / 2), dx = (x0 + x1) / 2 - (left + this.w - right) / 2;
       // Lower on the screen is nearer the camera: move the middle towards it (and sideways).
       cx += Math.sin(yaw) * dy * mpp / Math.sin(pitch) + Math.cos(yaw) * dx * mpp;
       cz += Math.cos(yaw) * dy * mpp / Math.sin(pitch) - Math.sin(yaw) * dx * mpp;
-      const need = Math.max((y1 - y0) / avail, (x1 - x0) / ((this.w - left) * 0.85));
+      const need = Math.max((y1 - y0) / avail, (x1 - x0) / (Math.max(120, this.w - left - right) * 0.85));
       if (need > 0.85 || need < 0.6) dist = Math.max(minDist, Math.min(1400, dist * Math.min(1.8, Math.max(0.6, need / 0.75))));
     }
     this.cam = keep;

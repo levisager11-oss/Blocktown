@@ -335,7 +335,7 @@ select option { background: var(--surface-solid); }
 .stat b { display: inline-block; }
 
 /* ---------- goals ---------- */
-.stats .goals-btn .ico { color: var(--gold); font-size: 18px; }
+.stats .goals-btn .gico { color: var(--gold); font-size: 18px; }
 .goals-btn .dot-new { position: absolute; top: 7px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 2px var(--surface-solid); }
 .goal { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; background: var(--raise); border-radius: 13px; }
 .goal .row span { font-weight: 600; } .goal.locked .row span { opacity: 0.6; }
@@ -462,6 +462,11 @@ select option { background: var(--surface-solid); }
 @media (max-height: 360px) {
   #ui.guiding .stats { display: none; }
   #ui.guiding:has(.tip.has-btn) .guide { display: none; }
+  /* ...and a tip with a button (cancel, build) takes the card's place at the top, so the map stays free. */
+  #ui.guiding .bottom > .tip.has-btn { position: fixed; top: calc(var(--hud-h) + var(--gap) * 2 + var(--safe-t)); left: calc(var(--gap) + var(--safe-l));
+    right: calc(var(--gap) + var(--safe-r)); width: auto; max-width: none; }
+  #ui.guiding.has-pad .bottom > .tip.has-btn { right: calc(var(--gap) * 2 + 85px + var(--safe-r)); }
+  .tray-desc { display: none; }
   /* Steps with one tool to use don't need the row of choices: the map gets the room. */
   #ui.guiding.one-tool .tray-wrap { display: none; }
   .guide { width: auto; max-height: none; gap: 3px; padding: 5px 9px 6px; }
