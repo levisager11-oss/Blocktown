@@ -64,18 +64,17 @@ export function landmarkHour(city: City) {
   const hour = city.hours;
   if (ev) {
     const lot = city.lots.lots.get(ev.lot);
-    if (!lot || lot.kind !== ev.kind || hour >= ev.end) {
-      city.happening = null;
-      if (lot && lot.kind === ev.kind) finish(city, ev, lot);
-    }
-    return;
+    if (lot && lot.kind === ev.kind && hour < ev.end) return;
+    city.happening = null;
+    if (lot && lot.kind === ev.kind) finish(city, ev, lot);
+    // Over: another venue may start in the same hour (the opera at 19:00 after a stadium match).
   }
   // A new match or show starts at its hour on its days.
   const day = city.day, h = Math.floor(city.hour);
   for (const lot of city.landmarks) {
     const def = PLACE_BY_KIND.get(lot.kind)!;
     const v = def.venue;
-    if (!v || h !== v.start || (day + 1) % v.every !== 0 || city.serviceStrength(lot) <= 0) continue;
+    if (!v || h !== v.start || !venueDay(day, v) || city.serviceStrength(lot) <= 0) continue;
     // Who comes: many of the city's own people, and fans from out of town.
     const fans = Math.round(Math.min(v.crowd, st.pop * 0.42 + tourists * 2) * (0.75 + 0.25 * st.happy));
     if (fans < 200) continue;
@@ -83,6 +82,11 @@ export function landmarkHour(city: City) {
     city.emit(def.kind === Kind.Opera ? "note.show" : "note.match", "good", { name: "@lm.at." + def.key, n: fans }, { x: lot.x, z: lot.z });
     break;
   }
+}
+
+/** Does this venue play on this day? The opera plays on the days between the arena's matches. */
+export function venueDay(day: number, v: { every: number; shift?: number }): boolean {
+  return (day + 1 + (v.shift ?? 0)) % v.every === 0;
 }
 
 /** A match or show is over: tickets are paid and people are happy. */

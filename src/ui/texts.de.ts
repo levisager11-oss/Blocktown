@@ -125,7 +125,7 @@ export const de: Record<string, string> = {
   "exp.roads": "Strassen", "exp.loans": "Kredite", "exp.power": "Strom", "exp.water": "Wasser", "exp.garbage": "Müll", "exp.police": "Polizei", "exp.fire": "Feuerwehr",
   "exp.health": "Gesundheit", "exp.edu": "Schulen", "exp.parks": "Parks", "exp.transit": "Bus und Metro",
   "city.score": "Stadtpunkte", "city.scoreHow": "Einwohner × Zufriedenheit × Verkehr × Bildung", "city.scoreParts": "{pop} × {happy} × {traffic} × {school}",
-  "city.people": "Leute", "city.workers": "Arbeitende", "city.jobs": "Jobs", "city.unemployed": "Ohne Arbeit", "city.education": "Bildung",
+  "city.people": "Leute", "city.workers": "Arbeitende", "city.jobs": "Jobs", "city.unemployed": "Ohne Arbeit", "city.tourists": "Touristen am Tag", "city.education": "Bildung",
   "edu.0": "Keine Schule", "edu.1": "Grundschule", "edu.2": "Gymnasium", "edu.3": "Universität",
   "city.supply": "Versorgung", "city.power": "Strom", "city.water": "Wasser", "city.sewage": "Abwasser", "city.garbage": "Müll", "city.schools": "Schulplätze",
   "city.health": "Gesundheit", "city.cleanPower": "Saubere Energie", "city.history": "Einwohner im Lauf der Zeit", "city.map": "Karte", "city.seed": "Kartencode: {seed}",

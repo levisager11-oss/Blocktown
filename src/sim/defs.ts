@@ -120,7 +120,7 @@ export interface PlaceDef {
   /** How far its noise carries, when that is further than usual. */
   noiseRadius?: number;
   /** Matches or shows: every `every` days from `start` o'clock for `hours`, up to `crowd` fans paying `ticket` each. */
-  venue?: { every: number; start: number; hours: number; crowd: number; ticket: number };
+  venue?: { every: number; start: number; hours: number; crowd: number; ticket: number; shift?: number };
   /** Landmarks with a power of their own: every home a little happier, all taxes up by a share, offices wanted more. */
   happy?: number; taxBonus?: number; offices?: number;
 }
@@ -176,7 +176,7 @@ export const PLACE: PlaceDef[] = [
   { kind: Kind.Cathedral, key: "cathedral", cat: "parks", w: 34, d: 44, cost: 52000, upkeep: 200, jobs: 12, power: 16, water: 4, radius: 360, charm: 0.9, prestige: 0.4, tourists: 200, happy: 0.02, landmark: true, unlock: 7 },
   { kind: Kind.Airport, key: "airport", cat: "transit", w: 104, d: 64, cost: 140000, upkeep: 900, jobs: 160, power: 80, water: 20, avenue: true, tourists: 400, landmark: true, unlock: 9, noise: 1, noiseRadius: 190 },
   { kind: Kind.Opera, key: "opera", cat: "parks", w: 44, d: 36, cost: 90000, upkeep: 520, jobs: 40, power: 40, water: 10, radius: 420, charm: 0.9, prestige: 0.5, tourists: 220, happy: 0.02, landmark: true, unlock: 9,
-    venue: { every: 2, start: 19, hours: 4, crowd: 2500, ticket: 2.4 } },
+    venue: { every: 2, shift: 1, start: 19, hours: 4, crowd: 2500, ticket: 2.4 } },
   { kind: Kind.Space, key: "space", cat: "edu", w: 92, d: 70, cost: 400000, upkeep: 2000, jobs: 400, power: 200, water: 50, seats: 1600, radius: 900, tourists: 600, landmark: true, unlock: 11, noise: 0.5, noiseRadius: 140 },
 ];
 export const PLACE_BY_KIND = new Map<number, PlaceDef>(PLACE.map((p) => [p.kind, p]));

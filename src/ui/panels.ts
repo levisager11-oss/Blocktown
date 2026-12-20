@@ -2,7 +2,7 @@
 // a building's or road's details, options and help.
 import { BUDGET_CATS, BUS, CAT_UNLOCK, FEATURE_UNLOCK, Kind, LANDMARKS, LOANS, MILESTONES, MILESTONE_REWARD, PLACE, PLACE_BY_KIND, RAW_NAMES, ROADS, Road, TRAM, ZONES, Zone } from "../sim/defs";
 import { GOALS, activeGoals, goalDone, goalLocked, goalProgress } from "../sim/goals";
-import { hasKind, touristsOf } from "../sim/landmarks";
+import { hasKind, touristsOf, venueDay } from "../sim/landmarks";
 import { growBlock } from "../sim/economy";
 import { Lot, isPlaced, isZoned } from "../sim/lots";
 import { scoreParts } from "../sim/progress";
@@ -371,7 +371,7 @@ export class Panels {
           // The next day (counted from 1 on screen) with a match or show, at its hour.
           let day = city.day;
           if (city.hour >= def.venue.start) day++;
-          while ((day + 1) % def.venue.every !== 0) day++;
+          while (!venueDay(day, def.venue)) day++;
           out.push(this.row(t(show ? "lm.nextShow" : "lm.nextMatch", { day: (day % 24) + 1, hour: def.venue.start }), ""));
         }
         out.push(this.row(t(show ? "lm.shows" : "lm.matches"), num(city.count[show ? "shows" : "matches"] ?? 0)));
