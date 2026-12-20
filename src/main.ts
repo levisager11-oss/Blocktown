@@ -19,6 +19,8 @@ import { GameApi, Settings, UI } from "./ui/ui";
 const SETTINGS_KEY = "blocktown.settings";
 /** Set once the player has finished or skipped the guided first town. */
 const GUIDED_KEY = "blocktown.guided";
+/** Set once a returning player has answered the one-time offer of the guided town (yes or no). */
+const OFFER_KEY = "blocktown.guideOffer";
 /** The slot of a city opened from Toki that is not kept (yet): it is never saved by itself. */
 const VISIT = -1;
 const phone = matchMedia("(pointer: coarse)").matches || Math.min(screen.width, screen.height) < 600;
@@ -46,6 +48,7 @@ class Game implements GameApi, ToolHost, MenuHost {
   shareState: ShareState = "off";
   private lastFanfare = -1e9;
   guided = (() => { try { return !!localStorage.getItem(GUIDED_KEY); } catch { return false; } })();
+  private offered = (() => { try { return !!localStorage.getItem(OFFER_KEY); } catch { return true; } })();
   private last = performance.now();
   private uiClock = 0;
   private saveClock = 0;
@@ -151,6 +154,16 @@ class Game implements GameApi, ToolHost, MenuHost {
     this.enter();
     if (city.guide >= 0) this.ui.guide.relook();
     this.view.cam = { ...this.view.goal };
+  }
+
+  /** Players who had cities before the guide came get it offered once on the menu. */
+  get offerGuide() { return !this.guided && !this.offered; }
+  answerOffer(yes: boolean) {
+    this.offered = true;
+    try { localStorage.setItem(OFFER_KEY, "1"); } catch { /* storage is off */ }
+    if (!yes) { this.menu.redraw(); return; }
+    if (freeSlot()) this.startGuided();
+    else { this.ui.toast("new.noSlot", "warn"); this.menu.show("load"); }
   }
 
   /** The big button for new players: a guided town with sensible defaults, no questions asked. */

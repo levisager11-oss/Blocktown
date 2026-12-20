@@ -570,3 +570,35 @@ button:disabled { opacity: 0.5; cursor: default; filter: grayscale(0.6); }
   .guide { width: 300px; gap: 4px; padding: 8px 10px 9px; } .guide .g-step { display: none; } .guide p { font-size: 12.5px; }
   .g-row button { min-height: 32px; font-size: 13px; }
 }
+
+/* ---------- the one-time offer of the guided town (players who had cities before it came) ---------- */
+.offer { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 20px; color: var(--ink);
+  background: linear-gradient(180deg, #fff6c9, #ffe9a0); box-shadow: 0 4px 0 var(--gold3), 0 8px 20px rgba(18, 26, 48, 0.3); animation: pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.offer b { display: flex; align-items: center; gap: 8px; font: 600 17px/1.15 var(--game); } .offer b .ic { color: var(--gold3); font-size: 20px; }
+.offer p { margin: 0; font: 700 13.5px/1.35 var(--body); }
+.offer .row { display: flex; gap: 8px; margin-top: 2px; } .offer .row .btn { flex: 1; }
+.menu-list { display: flex; flex-direction: column; gap: 10px; }
+@media (max-height: 560px) {
+  .offer { flex-direction: row; flex-wrap: wrap; align-items: center; padding: 8px 10px; gap: 4px 8px; }
+  .offer p { display: none; } .offer b { flex: 1 1 auto; font-size: 15px; } .offer .row { margin: 0; flex: 1 1 auto; }
+}
+/* Shorter screens: a smaller logo, so the whole start menu fits without scrolling. */
+@media (max-height: 760px) {
+  .logo { margin-bottom: 6px; } .logo h1 { font-size: clamp(40px, 8vh, 60px); } .logo p { font-size: 15px; margin-top: 4px; }
+  .blocks { transform: scale(0.75); transform-origin: left bottom; margin-bottom: -10px; }
+  .menu-card.main .menu-btn-big { min-height: 48px; font-size: 18px; }
+  .menu-card.main, .menu-card.main .menu-list { gap: 8px; }
+}
+@media (max-height: 760px) and (max-width: 760px) { .blocks { transform-origin: center bottom; } }
+/* Toki's small game box (and phones on their side): the start menu in two columns, without the tagline. */
+@media (max-height: 420px) {
+  .blocks { display: none; } .logo h1 { font-size: 34px; } .logo { margin-bottom: 0; }
+  .menu-card.main { width: min(560px, 100%); gap: 6px; }
+  .menu-card.main .logo p { display: none; }
+  .menu-card.main .menu-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .menu-card.main .menu-btn-big { min-height: 40px; font-size: 15px; padding-left: 12px; border-radius: 14px; }
+  .menu-card.main .menu-btn-big .sub { display: none; }
+}
+/* White icons (made for coloured buttons) on plain white buttons: drawn in slate instead. */
+.btn:not(.green):not(.gold):not(.blue):not(.purple):not(.red):not(.navy) .ic-gear path { fill: #6b7a99; }
+.btn:not(.green):not(.gold):not(.blue):not(.purple):not(.red):not(.navy) .ic-full path { stroke: #6b7a99; }

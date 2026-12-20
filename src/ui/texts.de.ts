@@ -286,4 +286,6 @@ export const de: Record<string, string> = {
   "note.show": "Premiere {name}! {n} Gäste sind unterwegs.", "note.showOver": "Die Vorstellung {name} ist vorbei: {n} Gäste, {money} aus Tickets. Die Stadt ist bester Laune.",
   "note.showOverChill": "Die Vorstellung {name} ist vorbei: {n} Gäste. Die Stadt ist bester Laune.", "lm.at.opera": "im Opernhaus",
   "lm.nextShow": "Nächste Vorstellung: Tag {day}, {hour}:00 Uhr", "lm.showNow": "Jetzt läuft eine Vorstellung: {n} Gäste", "lm.shows": "Vorstellungen",
+  "offer.title": "Neu: eine geführte erste Stadt", "offer.text": "Probierst du sie aus? Eine kurze Tour mit einer Belohnung für jeden Schritt. Deine Städte bleiben, wie sie sind.",
+  "offer.try": "Ausprobieren", "offer.no": "Nein danke",
 };

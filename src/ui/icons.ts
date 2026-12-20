@@ -136,7 +136,7 @@ const ALIAS: Record<string, string> = { coins: "coin", x: "close" };
 export function icon(name: string, cls = ""): HTMLElement {
   name = ALIAS[name] ?? name;
   const el = document.createElement("i");
-  el.className = "ic" + (cls ? " " + cls : "");
+  el.className = "ic ic-" + name + (cls ? " " + cls : "");
   el.innerHTML = ICONS[name] ?? S(`<rect x="3" y="3" width="18" height="18" rx="4" fill="#ff00ff"/>`);
   return el;
 }

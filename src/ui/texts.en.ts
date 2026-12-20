@@ -287,4 +287,6 @@ export const en: Record<string, string> = {
   "note.show": "Show night {name}! {n} guests are on their way.", "note.showOver": "The show {name} is over: {n} guests, {money} in tickets. The city is in a great mood.",
   "note.showOverChill": "The show {name} is over: {n} guests. The city is in a great mood.", "lm.at.opera": "at the opera house",
   "lm.nextShow": "Next show: day {day}, {hour}:00", "lm.showNow": "A show is on now: {n} guests", "lm.shows": "Shows given",
+  "offer.title": "New: a guided first town", "offer.text": "Try it? A short tour with a reward for every step. Your cities stay as they are.",
+  "offer.try": "Try it", "offer.no": "No thanks",
 };
