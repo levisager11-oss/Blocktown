@@ -932,8 +932,10 @@ export class UI {
     if (this.guide.open) {
       const top = `${Math.round(below)}px`;
       if (this.guide.el.style.top !== top) this.guide.el.style.top = top;
+      // Messages go under the card, except on short screens (Toki's small box): there the strip of map under the
+      // card is all the player has to build in, so the few seconds a message shows, it lies over the card instead.
       const g = this.guide.el.getBoundingClientRect(), n = this.toasts.getBoundingClientRect();
-      if (g.height && g.right > n.left && g.left < n.right) below = g.bottom + 10;
+      if (g.height && g.right > n.left && g.left < n.right && innerHeight > 420) below = g.bottom + 10;
     }
     for (const el of [this.toasts, this.viewing]) {
       const top = `${Math.round(below)}px`;
