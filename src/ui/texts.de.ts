@@ -279,7 +279,7 @@ export const de: Record<string, string> = {
   "insp.oneway": "Einbahn", "insp.tunnel": "Tunnel",
   "transit.tram": "Tramlinie {n}", "transit.busesShort": "Busse", "transit.tramsShort": "Trams", "panel.transitShort": "ÖV",
   "ms.popup": "Deine Stadt ist gewachsen!", "ms.now": "Jetzt: {name}", "ms.newThings": "Neu zum Bauen:", "ms.great": "Super!",
-  "opt.general": "Allgemein", "opt.graphics": "Grafik", "opt.game": "Spiel", "opt.saver": "Akku sparen", "opt.saverNote": "Höchstens 30 Bilder pro Sekunde. Kühleres Handy, längerer Akku.",
+  "opt.general": "Allgemein", "opt.graphics": "Grafik", "opt.game": "Spiel", "opt.saver": "Akku sparen", "opt.saverNote": "Höchstens 30 Bilder pro Sekunde und einfachere Grafik. Kühleres Handy, längerer Akku.",
   "adv.traffic2": "Der Verkehr staut sich. Versuch es mit einem Kreisel an einer belebten Kreuzung, mit Einbahnstrassen, Alleen oder einer Buslinie.",
   "help.build": "Bauen", "help.build.touch": "Tippe auf den grünen Bauknopf und wähle, was du bauen willst. Ein Tippen auf die Karte zeigt, wo es hinkommt: Zieh an den Griffen oder am Gebäude, dann tippe auf das Häkchen.",
   "help.build.mouse": "Klicke auf den grünen Bauknopf und wähle, was du bauen willst. Klicke auf die Karte, um es zu bauen; Rechtsklick oder Esc geht einen Schritt zurück.",

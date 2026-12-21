@@ -303,7 +303,9 @@ class Game implements GameApi, ToolHost, MenuHost {
     const s = this.settings;
     this.audio.setVolume(s.sfx, s.ambience);
     this.view.dayNight = s.dayNight;
-    if (this.view.quality !== s.quality) this.view.setQuality(s.quality);
+    // The battery saver also keeps the graphics simple (the player's own choice comes back when it is off).
+    const quality = s.saver ? "low" : s.quality;
+    if (this.view.quality !== quality) this.view.setQuality(quality);
     const key = s.lang;
     if (key !== this.applied) {
       const first = this.applied === "";

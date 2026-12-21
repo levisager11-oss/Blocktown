@@ -395,9 +395,9 @@ export class Panels {
       input.addEventListener("change", () => { set(input.checked); game.saveSettings(); game.sound("click"); });
       return h("label", { class: "toggle" }, h("span", null, label, note ? h("small", null, note) : null), h("span", { class: "switch" }, input, h("i")));
     };
-    const seg = <T extends string>(label: string, value: T, options: [T, string][], set: (v: T) => void) => {
-      const wrap = h("div", { class: "seg" });
-      const draw = (cur: T) => fill(wrap, ...options.map(([v, text]) => h("button", { class: v === cur ? "on" : "", onclick: () => { set(v); game.saveSettings(); game.sound("click"); draw(v); } }, text)));
+    const seg = <T extends string>(label: string, value: T, options: [T, string][], set: (v: T) => void, locked = false) => {
+      const wrap = h("div", { class: "seg" + (locked ? " locked" : "") });
+      const draw = (cur: T) => fill(wrap, ...options.map(([v, text]) => h("button", { class: v === cur ? "on" : "", disabled: locked, onclick: () => { set(v); game.saveSettings(); game.sound("click"); draw(v); } }, text)));
       draw(value);
       return h("div", { class: "field" }, h("span", null, label), wrap);
     };
@@ -407,8 +407,9 @@ export class Panels {
         this.slider(t("opt.sound"), 0, 100, 5, Math.round(s.sfx * 100), (v) => v + "%", (v) => { s.sfx = v / 100; game.saveSettings(); }),
         this.slider(t("opt.ambience"), 0, 100, 5, Math.round(s.ambience * 100), (v) => v + "%", (v) => { s.ambience = v / 100; game.saveSettings(); })),
       this.box(t("opt.graphics"), "city",
-        seg(t("opt.quality"), s.quality, [["low", t("opt.quality.low")], ["medium", t("opt.quality.medium")], ["high", t("opt.quality.high")]], (v) => { s.quality = v; }),
-        toggle(t("opt.saver"), s.saver, (v) => { s.saver = v; }, t("opt.saverNote")),
+        // While the battery saver is on, the graphics stay simple: their choice is dimmed until it is off.
+        seg(t("opt.quality"), s.saver ? "low" : s.quality, [["low", t("opt.quality.low")], ["medium", t("opt.quality.medium")], ["high", t("opt.quality.high")]], (v) => { s.quality = v; }, s.saver),
+        toggle(t("opt.saver"), s.saver, (v) => { s.saver = v; setTimeout(() => { if (this.current === "options") this.draw(); }, 0); }, t("opt.saverNote")),
         toggle(t("opt.dayNight"), s.dayNight, (v) => { s.dayNight = v; })),
       this.box(t("opt.game"), "star",
         toggle(t("opt.disasters"), city.disastersOn && !city.chill, (v) => { city.disastersOn = v; }, city.chill ? t("opt.disastersChill") : ""),

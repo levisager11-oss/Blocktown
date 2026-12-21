@@ -280,7 +280,7 @@ export const en: Record<string, string> = {
   "insp.oneway": "One-way", "insp.tunnel": "Tunnel",
   "transit.tram": "Tram line {n}", "transit.busesShort": "Buses", "transit.tramsShort": "Trams", "panel.transitShort": "Transit",
   "ms.popup": "Your city grew!", "ms.now": "Now a {name}", "ms.newThings": "New things to build:", "ms.great": "Great!",
-  "opt.general": "General", "opt.graphics": "Graphics", "opt.game": "Game", "opt.saver": "Battery saver", "opt.saverNote": "At most 30 pictures a second. Cooler phone, longer battery.",
+  "opt.general": "General", "opt.graphics": "Graphics", "opt.game": "Game", "opt.saver": "Battery saver", "opt.saverNote": "At most 30 pictures a second and simpler graphics. Cooler phone, longer battery.",
   "adv.traffic2": "Traffic is jammed. Try a roundabout on a busy crossing, one-way streets, avenues, or a bus line.",
   "help.build": "Building", "help.build.touch": "Tap the green build button and pick what to build. A tap on the map shows where it goes: drag the handles or the building to adjust, then tap the tick.",
   "help.build.mouse": "Click the green build button and pick what to build. Click on the map to build it; right click or Esc steps back.",
