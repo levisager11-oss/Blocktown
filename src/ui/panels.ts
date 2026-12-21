@@ -38,6 +38,7 @@ export class Panels {
     this.arg = arg;
     this.scroll = 0;
     this.el.classList.toggle("hidden", !name);
+    this.ui.root.classList.toggle("has-sheet", !!name);
     this.draw();
   }
   close() {

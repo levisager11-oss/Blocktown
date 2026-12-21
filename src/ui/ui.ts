@@ -133,6 +133,8 @@ export class UI {
     this.pad.append(...([["turnL", () => { game.view.goal.yaw += 0.5; }], ["turnR", () => { game.view.goal.yaw -= 0.5; }], ["tiltUp", () => { game.view.goal.pitch += 0.2; }], ["tiltDown", () => { game.view.goal.pitch -= 0.2; }],
       ["plus", () => { game.view.goal.dist *= 0.75; }], ["minus", () => { game.view.goal.dist *= 1.33; }]] as [string, () => void][]).map(([ic, act]) => h("button", { class: "btn navy", onclick: act }, icon(ic))));
     this.modal.addEventListener("click", (e) => { if (e.target === this.modal) this.closeModal(); });
+    // Over the start menu a sheet has a dim backdrop (the interface layer itself): a tap on it closes the sheet.
+    this.root.addEventListener("click", (e) => { if (e.target === this.root && this.panels.current) this.panels.close(); });
     this.fanBack.addEventListener("pointerdown", () => this.closeFan());
     this.root.append(this.over, this.viewing, this.toasts, this.pad, this.advisor, this.guide.el, this.fanBack, this.dock, this.drawer, this.toolbar, this.panels.el, this.modal);
     this.toolChanged();

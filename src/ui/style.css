@@ -392,9 +392,13 @@ button:disabled { opacity: 0.5; cursor: default; filter: grayscale(0.6); }
 .prize .btn { min-width: 190px; min-height: 54px; font-size: 20px; }
 
 /* ---------- the menus ---------- */
-.menu { position: fixed; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: flex-start; padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b)) max(6vw, calc(16px + var(--safe-l)));
+/* Under the interface layer (#ui), so the sheets and boxes opened from the menu (options, help, "delete this city?")
+   come over it. */
+.menu { position: fixed; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: flex-start; padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b)) max(6vw, calc(16px + var(--safe-l)));
   background: linear-gradient(90deg, rgba(29, 42, 77, 0.75), rgba(29, 42, 77, 0.25) 55%, rgba(29, 42, 77, 0)); overflow-y: auto; touch-action: pan-y; }
 .menu-card { display: flex; flex-direction: column; gap: 10px; width: min(360px, 100%); margin: auto 0; }
+/* A sheet opened from the menu: the menu dims behind it, and a tap beside the sheet closes it. */
+#ui:not(.ingame).has-sheet::before { content: ""; position: absolute; inset: 0; background: rgba(18, 26, 48, 0.55); pointer-events: auto; animation: fade 0.2s; }
 .menu-card.wide { width: min(460px, 100%); background: var(--cream); border-radius: 28px; padding: 20px; box-shadow: 0 6px 0 rgba(150, 130, 95, 0.55), 0 14px 40px rgba(18, 26, 48, 0.45); }
 .menu-card h2 { margin: 0 0 2px; font: 700 26px/1.1 var(--game); }
 .logo { margin-bottom: 14px; display: flex; flex-direction: column; align-items: flex-start; }
@@ -684,5 +688,5 @@ button:disabled { opacity: 0.5; cursor: default; filter: grayscale(0.6); }
   .card .tag { font-size: 9.5px; top: 4px; right: 4px; }
 }
 /* White icons (made for coloured buttons) on plain white buttons: drawn in slate instead. */
-.btn:not(.green):not(.gold):not(.blue):not(.purple):not(.red):not(.navy) .ic-gear path { fill: #6b7a99; }
+.btn:not(.green):not(.gold):not(.blue):not(.purple):not(.red):not(.navy) .ic-gear path, .box h3 .ic-gear path, .box h3 .ic-eye path[fill="#ffffff"] { fill: #6b7a99; }
 .btn:not(.green):not(.gold):not(.blue):not(.purple):not(.red):not(.navy) .ic-full path { stroke: #6b7a99; }
