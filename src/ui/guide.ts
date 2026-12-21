@@ -101,7 +101,10 @@ export class GuideCard {
     else if (p) pts.push({ x: p.ax, z: p.az }, { x: p.bx, z: p.bz });
     if (!pts.length) return;
     const { top, bottom, left, right } = this.ui.freeArea();
-    view.fit(pts, top + 40, bottom + 34, left ? left + 34 : 0, right ? right + 34 : 0);
+    // On a short screen (a phone on its side, Toki's small box) the strip of map left between the bars is narrow:
+    // keep smaller margins, or the marks would be pushed under the bars.
+    const m = innerHeight < 480 ? 10 : 34;
+    view.fit(pts, top + m + 6, bottom + m, left ? left + m : 0, right ? right + m : 0);
   }
 
   /** Looks at the current step again (once the interface is on screen and its size is known). */

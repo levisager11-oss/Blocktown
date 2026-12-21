@@ -81,7 +81,7 @@ export class UI {
   panels: Panels;
   guide: GuideCard;
   private hud = {
-    badge: h("b"), ring: null as SVGCircleElement | null, title: h("b"), rank: h("span"),
+    badge: h("b"), ring: null as SVGCircleElement | null, title: h("b"), rank: h("span"), rankName: h("i"), rankShare: h("em"),
     pop: h("b"), money: h("b"), net: h("small"), happy: h("b"), happyIcon: h("i", { class: "ic" }), traffic: h("b"),
     clock: h("span"), date: h("span", { class: "date" }), sky: h("span"), goalDot: h("i", { class: "dot-new hidden" }),
   };
@@ -160,6 +160,7 @@ export class UI {
     H.ring = front;
     const badge = h("span", { class: "badge" }, H.badge);
     badge.prepend(ring as unknown as HTMLElement);
+    fill(H.rank, H.rankName, H.rankShare);
     const lvl = h("button", { class: "lvl", title: t("panel.city"), onclick: () => { game.sound("click"); this.panels.toggle("city"); } }, badge, h("span", { class: "lvl-txt" }, H.title, H.rank));
     const pill = (cls: string, ic: string | HTMLElement, value: HTMLElement, extra: HTMLElement | null, title: string, click: () => void) =>
       h("button", { class: "pill " + cls, title: t(title), onclick: () => { game.sound("click"); click(); } }, typeof ic === "string" ? icon(ic) : ic, value, extra);
@@ -213,7 +214,8 @@ export class UI {
 
   private drawFan() {
     const n = CATS.length, narrow = innerWidth < 500;
-    const rx = narrow ? Math.min(160, innerWidth / 2 - 34) : 230, ry = narrow ? 200 : 190;
+    // On short screens (Toki's small box) a lower arch, so the top of it stays clear of the top bar.
+    const rx = narrow ? Math.min(160, innerWidth / 2 - 34) : 230, ry = Math.min(narrow ? 200 : 190, innerHeight - 130);
     fill(this.fan, ...CATS.map((c, i) => {
       // A half ellipse above the button, from left to right.
       const a = Math.PI - (i / (n - 1)) * Math.PI;
@@ -239,6 +241,7 @@ export class UI {
     this.fanBack.classList.add("on");
     this.fab.classList.add("open");
     this.dock.classList.add("fanning");
+    this.root.classList.add("fanning");
     this.advisor.classList.add("hidden");
     this.game.sound("whoosh");
   }
@@ -248,21 +251,25 @@ export class UI {
     this.fanBack.classList.remove("on");
     this.fab.classList.toggle("open", this.drawerOpen);
     this.dock.classList.remove("fanning");
+    this.root.classList.remove("fanning");
     this.drawAdvisor();
   }
 
   openDrawer(cat: CatId) {
     this.cat = cat;
     this.drawerOpen = true;
+    this.root.classList.add("drawing");
     this.drawDrawer();
     this.drawer.classList.remove("hidden");
     this.dock.classList.add("hidden");
     this.toolbar.classList.add("hidden");
     this.fab.classList.add("open");
+    this.drawAdvisor();
   }
   closeDrawer() {
     if (!this.drawerOpen) return;
     this.drawerOpen = false;
+    this.root.classList.remove("drawing");
     this.drawer.classList.add("hidden");
     this.fab.classList.remove("open");
     this.toolChanged();
@@ -762,11 +769,14 @@ export class UI {
       this.place(this.markerEls[i], lot.x, lot.y + view.heightOf(lot) + 4, lot.z);
     }
     this.drawHandles(this.game.tools.handles());
-    if (this.ask && this.askAt) {
-      this.place(this.ask, this.askAt.x, this.askAt.y, this.askAt.z);
+    if (this.ask && this.askAt && this.place(this.ask, this.askAt.x, this.askAt.y, this.askAt.z)) {
       // No room above the spot (under the top bar or the guide card): show the buttons below it.
       const p = view.project(this.askAt.x, this.askAt.y, this.askAt.z);
       this.ask.classList.toggle("below", p.y - 130 < this.topCovered());
+      // Near the left or right edge the buttons would hang off the screen: keep them on it.
+      const half = this.ask.offsetWidth / 2 + 8;
+      const x = Math.max(half, Math.min(innerWidth - half, p.x));
+      if (x !== p.x) this.ask.style.transform = `translate(${Math.round(x)}px, ${Math.round(p.y)}px)`;
     }
     if (this.floats.length) {
       const now = performance.now();
@@ -791,7 +801,9 @@ export class UI {
     const next = MILESTONES[city.milestone + 1], prev = MILESTONES[city.milestone];
     const share = next ? Math.max(0, Math.min(1, (st.pop - prev) / (next - prev))) : 1;
     if (H.ring) H.ring.setAttribute("stroke-dashoffset", String(2 * Math.PI * 31 * (1 - share)));
-    setText(H.rank, next && !city.chill ? `${milestoneName(city.milestone)} · ${Math.round(share * 100)}%` : milestoneName(city.milestone));
+    // The way to the next milestone in numbers too (narrow screens leave it to the ring round the badge).
+    setText(H.rankName, milestoneName(city.milestone));
+    setText(H.rankShare, next && !city.chill ? ` · ${Math.round(share * 100)}%` : "");
     setText(H.pop, short(st.pop));
     setText(H.money, city.chill ? "∞" : short(city.money));
     setText(H.net, city.chill ? "" : (st.net >= 0 ? "+" : "") + short(st.net));
@@ -894,13 +906,11 @@ export class UI {
   freeArea(): { top: number; bottom: number; left: number; right: number } {
     const W = innerWidth, H = innerHeight;
     const hud = this.root.querySelector(".hud")?.getBoundingClientRect();
-    let top = hud && hud.height ? hud.bottom : 70, bottom = 130, left = 0;
-    for (const el of [this.toolbar, this.dock, this.drawer]) {
-      const r = el.getBoundingClientRect();
-      if (r.height) bottom = Math.max(bottom, H - r.top);
-    }
-    const g = this.guide.el.getBoundingClientRect();
-    if (this.guide.open && g.height) {
+    let top = hud && hud.height ? hud.bottom : 70, bottom = Math.min(130, H * 0.2), left = 0;
+    // Their places in the layout, not on screen: a bar still rising into place would look lower than it ends up.
+    for (const el of [this.toolbar, this.dock, this.drawer]) if (el.offsetHeight) bottom = Math.max(bottom, H - el.offsetTop);
+    const g = this.guideBox();
+    if (g) {
       if (g.right < W * 0.5) left = g.right;
       else top = Math.max(top, g.bottom);
     }
@@ -931,12 +941,20 @@ export class UI {
 
   /** How far down from the top of the screen the top bar and the guide card reach. */
   private topCovered(): number {
-    let top = 0;
-    for (const el of [this.root.querySelector(".hud"), this.guide.el]) {
-      const r = (el as HTMLElement | null)?.getBoundingClientRect();
-      if (r && r.height) top = Math.max(top, r.bottom);
-    }
-    return top;
+    const hud = this.root.querySelector(".hud")?.getBoundingClientRect();
+    return Math.max(hud && hud.height ? hud.bottom : 0, this.guideBox()?.bottom ?? 0);
+  }
+
+  /**
+   * Where the guide card sits once it is in its place and full size. The card pops in from a third of its size,
+   * so while that runs the box on screen is smaller than the card: the camera would put the marks under it.
+   */
+  private guideBox(): { right: number; bottom: number } | null {
+    if (!this.guide.open) return null;
+    this.placeGuide();
+    const el = this.guide.el;
+    if (!el.offsetHeight) return null;
+    return { right: el.offsetLeft + el.offsetWidth, bottom: el.offsetTop + el.offsetHeight };
   }
 
   /** The guide card came or went: the advisor makes room. */

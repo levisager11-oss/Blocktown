@@ -123,7 +123,7 @@ export class View {
     const keep = { ...this.cam }, keepY = this.targetY;
     let cx = points.reduce((s, p) => s + p.x, 0) / points.length, cz = points.reduce((s, p) => s + p.z, 0) / points.length;
     let dist = Math.max(minDist, Math.min(this.goal.dist, 420));
-    const avail = Math.max(80, this.h - top - bottom), yaw = this.goal.yaw, pitch = this.goal.pitch;
+    const avail = Math.max(40, this.h - top - bottom), yaw = this.goal.yaw, pitch = this.goal.pitch;
     for (let it = 0; it < 8; it++) {
       this.cam = { x: cx, z: cz, dist, yaw, pitch };
       this.targetY = Math.max(city.terrain.heightAt(cx, cz), 0);

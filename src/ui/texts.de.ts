@@ -28,8 +28,8 @@ export const de: Record<string, string> = {
   "rd.street": "Zwei Spuren. Gebäude wachsen daran.", "rd.avenue": "Vier Spuren für viel Verkehr. Gebäude wachsen daran.", "rd.highway": "Schnell, für lange Fahrten. Keine Gebäude daran.",
 
   // ---- Zonen
-  "z.none": "Keine Zone", "z.resLow": "Häuser", "z.resHigh": "Wohnblöcke", "z.comLow": "Läden", "z.comHigh": "Einkaufszentren", "z.industry": "Industrie",
-  "z.office": "Büros", "z.farm": "Bauernhöfe", "z.forestry": "Forstwirtschaft", "z.ore": "Bergbau", "z.oil": "Öl",
+  "z.none": "Keine Zone", "z.resLow": "Häuser", "z.resHigh": "Wohnblöcke", "z.comLow": "Läden", "z.comHigh": "Einkaufs\u00adzentren", "z.industry": "Industrie",
+  "z.office": "Büros", "z.farm": "Bauernhöfe", "z.forestry": "Forst\u00adwirtschaft", "z.ore": "Bergbau", "z.oil": "Öl",
   "zd.resLow": "Zuhause für einige Familien.", "zd.resHigh": "Hohe Häuser für viele Leute. Brauchen gute Dienste, um zu wachsen.", "zd.comLow": "Kleine Läden. Arbeit und Orte zum Einkaufen.",
   "zd.comHigh": "Grosse Geschäfte und Hotels. Viele Jobs.", "zd.industry": "Fabriken. Viele einfache Jobs, aber schmutzig und laut: Halte sie von Wohnhäusern fern.",
   "zd.office": "Saubere Jobs für Leute mit guter Bildung.", "zd.farm": "Baut Pflanzen an. Nur auf fruchtbarem Boden.", "zd.forestry": "Erntet Holz. Nur im Wald.",
@@ -37,10 +37,10 @@ export const de: Record<string, string> = {
   "level": "Stufe {n}",
 
   // ---- Gebäude, die du selbst baust
-  "b.wind": "Windrad", "b.coal": "Kohlekraftwerk", "b.solar": "Solarpark", "b.nuclear": "Atomkraftwerk",
+  "b.wind": "Windrad", "b.coal": "Kohle\u00adkraftwerk", "b.solar": "Solarpark", "b.nuclear": "Atom\u00adkraftwerk",
   "b.pump": "Wasserpumpe", "b.tower": "Wasserturm", "b.outlet": "Abwasserrohr", "b.treatment": "Kläranlage", "b.septic": "Klärgrube",
-  "b.landfill": "Mülldeponie", "b.recycling": "Recyclinghof", "b.incinerator": "Müllverbrennung",
-  "b.police": "Polizeiwache", "b.policeHq": "Polizeizentrale", "b.fire": "Feuerwache", "b.fireHq": "Feuerwehrzentrale",
+  "b.landfill": "Mülldeponie", "b.recycling": "Recyclinghof", "b.incinerator": "Müll\u00adverbrennung",
+  "b.police": "Polizeiwache", "b.policeHq": "Polizei\u00adzentrale", "b.fire": "Feuerwache", "b.fireHq": "Feuerwehr\u00adzentrale",
   "b.clinic": "Praxis", "b.hospital": "Krankenhaus", "b.school": "Grundschule", "b.highSchool": "Gymnasium", "b.university": "Universität",
   "b.park": "Kleiner Park", "b.playground": "Spielplatz", "b.plaza": "Platz", "b.bigPark": "Stadtpark", "b.stadium": "Stadion",
   "b.busDepot": "Busdepot", "b.metro": "Metro-Station",
@@ -61,9 +61,9 @@ export const de: Record<string, string> = {
   "stat.seats": "Schüler", "stat.beds": "Patienten", "stat.upkeep": "Unterhalt", "stat.jobs": "Jobs",
 
   // ---- Infoansichten
-  "view.none": "Normal", "view.traffic": "Verkehr", "view.value": "Bodenwert", "view.pollution": "Verschmutzung", "view.noise": "Lärm",
+  "view.none": "Normal", "view.traffic": "Verkehr", "view.value": "Bodenwert", "view.pollution": "Ver\u00adschmutzung", "view.noise": "Lärm",
   "view.police": "Polizei", "view.fire": "Brandschutz", "view.health": "Gesundheit", "view.school": "Bildung", "view.charm": "Parks",
-  "view.soil": "Fruchtbarer Boden", "view.forest": "Wald", "view.ore": "Erz", "view.oil": "Öl", "view.flood": "Hochwassergefahr",
+  "view.soil": "Fruchtbarer Boden", "view.forest": "Wald", "view.ore": "Erz", "view.oil": "Öl", "view.flood": "Hochwasser\u00adgefahr",
 
   // ---- Hinweise unter den Werkzeugen
   "hint.roadStart": "Tippe dort, wo die Strasse beginnt. Sie rastet an anderen Strassen ein.", "hint.roadNext": "Tippe jetzt, wo sie endet.", "hint.roadBend": "Tippe dort, wo die Strasse abbiegt.",
@@ -259,16 +259,16 @@ export const de: Record<string, string> = {
   "td.roundabout": "Macht aus einer Kreuzung einen Kreisel: Der Verkehr rollt weiter, kein Warten an Ampeln.", "td.upgrade": "Mach aus einer Strasse eine andere Art.",
   "td.reverse": "Lass eine Einbahnstrasse in die andere Richtung laufen.", "td.busLine": "Tippe auf Strassen, um Haltestellen zu setzen. Braucht ein Busdepot.", "td.tramLine": "Tippe auf Tramalleen, um Haltestellen zu setzen. Braucht ein Tramdepot.",
   "td.metroLine": "Tippe die Metrostationen der Reihe nach an.",
-  "r.oneway": "Einbahnstrasse", "r.onewayAvenue": "Einbahnallee", "r.tramAvenue": "Tramallee", "r.ring": "Kreisel",
+  "r.oneway": "Einbahn\u00adstrasse", "r.onewayAvenue": "Einbahnallee", "r.tramAvenue": "Tramallee", "r.ring": "Kreisel",
   "rd.oneway": "Zwei Spuren in eine Richtung. Ideal für belebte Quartiere.", "rd.onewayAvenue": "Drei Spuren in eine Richtung für viel Verkehr.",
   "rd.tramAvenue": "Vier Spuren mit Tramgleisen in der Mitte. Darauf fahren Trams.", "rd.ring": "Der Ring eines Kreisels.",
   "b.tramDepot": "Tramdepot", "bd.tramDepot": "Nötig für Tramlinien. Jedes Depot hat Platz für 10 Trams.",
   "b.cityHall": "Rathaus", "bd.cityHall": "Das Herz der Stadt: Alle Steuern bringen 5 % mehr, und die Leute sind etwas glücklicher.",
-  "b.ferris": "Riesenradpark", "bd.ferris": "Ein Riesenrad, ein Karussell und Essensstände. Viele Besucher und glückliche Nachbarn.",
+  "b.ferris": "Riesenrad\u00adpark", "bd.ferris": "Ein Riesenrad, ein Karussell und Essensstände. Viele Besucher und glückliche Nachbarn.",
   "b.tvTower": "Fernsehturm", "bd.tvTower": "Von überall zu sehen. Hebt den Wert des Landes weit herum.",
   "b.cathedral": "Kathedrale", "bd.cathedral": "Schön und friedlich. Lockt viele Besucher an und macht die ganze Stadt glücklicher.",
   "b.opera": "Opernhaus", "bd.opera": "Ein Abend im Ausgang für die ganze Stadt: glücklichere Leute und viele Besucher.",
-  "b.space": "Raumfahrtzentrum", "bd.space": "Raketen! Bildet aus wie eine Universität und lockt Besucher aus aller Welt an.",
+  "b.space": "Raumfahrt\u00adzentrum", "bd.space": "Raketen! Bildet aus wie eine Universität und lockt Besucher aus aller Welt an.",
   "hint.roadDraft": "{len} m. Zieh an den Griffen, um sie zu verschieben oder zu biegen.", "hint.tunnelStart": "Tippe, wo der Tunnel beginnt. Er führt gerade unter Hügeln durch.",
   "hint.reverse": "Tippe auf eine Einbahnstrasse, um sie umzudrehen.", "hint.reverseThis": "Diese Strasse umdrehen?", "hint.roundabout": "Tippe auf eine Kreuzung von drei oder mehr Strassen.",
   "hint.roundaboutHere": "Hier einen Kreisel?", "hint.zoneStreet": "Tippe auf eine Strasse, um beide Seiten zu zonen.", "hint.tram": "Tippe auf Tramalleen, um Haltestellen zu setzen (bisher {n}).",
