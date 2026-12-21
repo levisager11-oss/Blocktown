@@ -9,7 +9,8 @@ import { clamp01, lerp, noise2, smoothstep } from "../sim/util";
 const GRASS = [[0.43, 0.69, 0.3], [0.36, 0.63, 0.26], [0.58, 0.6, 0.26], [0.5, 0.57, 0.4]];
 const SAND = [0.87, 0.8, 0.58], ROCK = [0.56, 0.54, 0.5], BED = [0.5, 0.55, 0.45], SNOW = [0.95, 0.96, 0.99];
 const BASE_DEPTH = 16;
-const TREE_CHUNK = 224;
+// Trees change only when roads or plots do, so their pieces can be bigger: fewer draw calls.
+const TREE_CHUNK = 448;
 
 function tint(geo: THREE.BufferGeometry, r: number, g: number, b: number) {
   const n = geo.getAttribute("position").count;
@@ -127,8 +128,12 @@ export class Land {
       [0, 1].forEach((kind) => {
         if (!c.list[kind].length) return;
         const mesh = new THREE.InstancedMesh(this.treeGeo[kind], this.treeMat, c.list[kind].length);
+        // Every piece has its colours from the start: all pieces share one material, and a piece without them would
+        // make the renderer switch shader programs for it on every frame.
+        mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(c.list[kind].length * 3).fill(1), 3);
         mesh.castShadow = true;
         mesh.count = 0;
+        mesh.visible = false;
         mesh.boundingSphere = sphere;
         (mesh.userData as { kind: number }).kind = kind;
         c.meshes[kind] = mesh;
@@ -237,6 +242,8 @@ export class Land {
           count++;
         }
         mesh.count = count;
+        // A piece with no trees left (all under the town) is not drawn at all.
+        mesh.visible = count > 0;
         mesh.instanceMatrix.needsUpdate = true;
       });
     }

@@ -91,7 +91,8 @@ class Chunk {
   sphere = new THREE.Sphere();
   constructor(readonly cx: number, readonly cz: number) {}
 }
-const CHUNK = 224;
+// Pieces of 336 m: smaller ones meant more draw calls than the skipped pieces saved (measured on a phone, CPU slowed 4x).
+const CHUNK = 336;
 const SLAB: Record<string, number> = { r: 0x86b96a, c: 0xb9b6ad, o: 0xb4b8bc, i: 0x9d968a };
 const FARM_SLAB = [0xa98f5c, 0x7d9a55, 0x8f8478, 0x8a7f72];
 
