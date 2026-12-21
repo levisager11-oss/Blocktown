@@ -7,15 +7,15 @@
   "category": "strategy",
   "engine": "Three.js",
   "version": "2.1",
-  "update_title": "New look, smoother traffic, trams and six more landmarks",
+  "update_title": "New look, new roads, six more landmarks",
   "notes": [
-    "A whole new look: bigger buttons, a build wheel and cards that feel like a game, made for phones first",
-    "Building on a phone is much easier: drag the handles to move or bend a road, then tap the check mark",
-    "Traffic behaves: cars use every lane, wait at lights, take detours and no longer get stuck for good",
-    "New roads: one-way streets and avenues, roundabouts, tunnels under hills and tram avenues with tram lines",
-    "Six more landmarks: a city hall, a big wheel park, a TV tower, a cathedral, an opera house with evening shows and a space centre with a rocket",
-    "Moving landmarks: the big wheel turns, planes take off and land, ships sail into the harbour",
-    "Runs faster on phones, with a battery saver in the options"
+    "A whole new look, made for phones first: a round build button opens a wheel, and every building has a picture card",
+    "Easier building with a finger: drag a road's handles to move its ends or bend it, then tap the tick",
+    "New roads: one-way streets and avenues, roundabouts, tunnels under hills, and tram avenues with tram lines",
+    "Smarter traffic: cars use every lane, wait at traffic lights and find their way round jams",
+    "Six more landmarks: a city hall, a big wheel park, a TV tower, a cathedral, an opera house with evening shows and a space centre",
+    "The big wheel turns, planes take off and land, ships sail and rockets launch",
+    "A battery saver in the options, on by default on phones: 30 pictures a second and simpler graphics"
   ],
   "cover_image": "cover.jpg",
   "screenshots": ["shots/1.jpg", "shots/2.jpg", "shots/3.jpg"],
