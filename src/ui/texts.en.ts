@@ -142,8 +142,8 @@ export const en: Record<string, string> = {
   "insp.construction": "Being built", "insp.givenHighway": "This highway was here before your city. It can't be changed, but you can join roads to it.",
 
   // ---- options
-  "opt.language": "Language", "opt.sound": "Sound effects", "opt.ambience": "Background sounds", "opt.quality": "Graphics", "opt.quality.low": "Fast", "opt.quality.medium": "Balanced",
-  "opt.quality.high": "Pretty (with shadows)", "opt.dayNight": "Day and night", "opt.disasters": "Disasters", "opt.disastersChill": "Never in chill mode.",
+  "opt.language": "Language", "opt.sound": "Sound effects", "opt.ambience": "Background sounds", "opt.quality": "Graphics", "opt.quality.auto": "Automatic", "opt.quality.low": "Simple", "opt.quality.medium": "Pretty", "opt.rumble": "Vibration",
+  "opt.quality.high": "Finest", "opt.dayNight": "Day and night", "opt.disasters": "Disasters", "opt.disastersChill": "Never in chill mode.",
   "opt.advisor": "Advisor", "opt.autosave": "The city is saved by itself every minute.", "opt.cameraPad": "Camera buttons",
 
   // ---- menus
@@ -156,7 +156,7 @@ export const en: Record<string, string> = {
 
   // ---- advisor
   "adv.name": "Advisor",
-  "adv.start": "Welcome, mayor! A highway already crosses the land. Tap the green build button, pick Roads and draw a street that starts on the highway.",
+  "adv.start": "Welcome, mayor! A highway already crosses the land. Open Roads and draw a street that starts on the highway.",
   "adv.zoneHomes": "Good road! Now open Zones in the build menu and paint Houses along it. People will build homes there by themselves.",
   "adv.zoneJobs": "People need work and shops. Paint some Shops, and Industry a little away from the homes: factories smoke.",
   "adv.power": "The buildings have no power. Build a wind turbine or a coal power plant next to a road. Power runs along the roads.",
@@ -233,7 +233,7 @@ export const en: Record<string, string> = {
   "guide.finished": "Your first town is ready! City goals are next: they pay rewards and lead to landmarks.",
 
   // ---- the start and sharing on Toki
-  "menu.start": "Start building", "menu.toki": "Cities on Toki", "menu.publish": "Publish on Toki", "menu.keep": "Keep a copy",
+  "menu.start": "Start building", "menu.startHint": "A short tour of your first town", "menu.board": "Departures", "menu.slots": "{n} of {of}", "lang.code": "en", "menu.toki": "Cities on Toki", "menu.publish": "Publish on Toki", "menu.keep": "Keep a copy",
   "new.guide": "Guide", "new.guideOn": "Guided first steps", "new.guideOff": "No guide",
   "toki.new": "New", "toki.friends": "Friends", "toki.mine": "Mine", "toki.visit": "Visit", "toki.report": "Report", "toki.takeDown": "Take down",
   "toki.more": "Show more", "toki.empty": "No cities here yet.", "toki.emptyMine": "You have not published a city yet. Open one of yours and pick Publish in the menu.",
@@ -282,8 +282,8 @@ export const en: Record<string, string> = {
   "ms.popup": "Your city grew!", "ms.now": "Now a {name}", "ms.newThings": "New things to build:", "ms.great": "Great!",
   "opt.general": "General", "opt.graphics": "Graphics", "opt.game": "Game", "opt.saver": "Battery saver", "opt.saverNote": "At most 30 pictures a second and simpler graphics. Cooler phone, longer battery.",
   "adv.traffic2": "Traffic is jammed. Try a roundabout on a busy crossing, one-way streets, avenues, or a bus line.",
-  "help.build": "Building", "help.build.touch": "Tap the green build button and pick what to build. A tap on the map shows where it goes: drag the handles or the building to adjust, then tap the tick.",
-  "help.build.mouse": "Click the green build button and pick what to build. Click on the map to build it; right click or Esc steps back.",
+  "help.build": "Building", "help.build.touch": "Pick what to build: from the shelf at the bottom, or with the round build button on a phone. A tap on the map shows where it goes: drag the handles or the building to adjust, then tap the tick.",
+  "help.build.mouse": "Pick what to build from the shelf at the bottom. Click on the map to build it; right click or Esc steps back.",
   "note.show": "Show night {name}! {n} guests are on their way.", "note.showOver": "The show {name} is over: {n} guests, {money} in tickets. The city is in a great mood.",
   "note.showOverChill": "The show {name} is over: {n} guests. The city is in a great mood.", "lm.at.opera": "at the opera house",
   "lm.nextShow": "Next show: day {day}, {hour}:00", "lm.showNow": "A show is on now: {n} guests", "lm.shows": "Shows given",

@@ -5,29 +5,11 @@ import { Kind } from "../sim/defs";
 import type { City } from "../sim/city";
 import type { Lot } from "../sim/lots";
 import { plane, rocket, wheelParts } from "./blueprints";
-import { shapeGeometry } from "./lotsMesh";
-import type { Part, Shape } from "./parts";
+import { Part, Surf } from "./parts";
+import { assemble } from "./pools";
 
-const geos = new Map<Shape, THREE.BufferGeometry>();
-const mats = new Map<number, THREE.MeshLambertMaterial>();
-const geo = (s: Shape) => { let g = geos.get(s); if (!g) { g = shapeGeometry(s); geos.set(s, g); } return g; };
-const mat = (c: number) => { let m = mats.get(c); if (!m) { m = new THREE.MeshLambertMaterial({ color: c, flatShading: true }); mats.set(c, m); } return m; };
-
-/** Turns a list of parts into a group of meshes (in the parts' own space). */
-function build(parts: Part[], dx = 0, dy = 0, dz = 0): THREE.Group {
-  const g = new THREE.Group();
-  const e = new THREE.Euler();
-  for (const p of parts) {
-    const m = new THREE.Mesh(geo(p.shape), mat(p.color));
-    m.position.set(p.x - dx, p.y - dy, p.z - dz);
-    m.scale.set(p.sx, p.sy, p.sz);
-    e.set(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0, "YXZ");
-    m.rotation.copy(e);
-    m.castShadow = true;
-    g.add(m);
-  }
-  return g;
-}
+/** Turns a list of parts into one thing that can be moved (its middle at dx, dy, dz of the plan). */
+const build = (parts: Part[], dx = 0, dy = 0, dz = 0): THREE.Group => assemble(parts, 1, dx, dy, dz);
 
 interface Thing { lot: Lot; root: THREE.Group; update(dt: number, t: number): void }
 
@@ -161,13 +143,14 @@ export class Animations {
       }
       if (!best) return null;
       const parts: Part[] = [
-        { shape: "box", x: 0, y: -1.5, z: 0, sx: 7, sy: 3.4, sz: 26, color: 0x2f4b7c },
-        { shape: "box", x: 0, y: 1.9, z: -8.5, sx: 6, sy: 4.5, sz: 5, color: 0xf5f6f4 },
-        { shape: "box", x: 0, y: 6.4, z: -8.5, sx: 1.2, sy: 2.5, sz: 1.2, color: 0xd94f4f },
-        { shape: "box", x: 0, y: 1.9, z: 1, sx: 5.4, sy: 2.4, sz: 5.5, color: 0xe07a2f },
-        { shape: "box", x: 0, y: 1.9, z: 7, sx: 5.4, sy: 2.4, sz: 5.5, color: 0x3f7fd0 },
-        { shape: "box", x: 0, y: 4.3, z: 4, sx: 5.4, sy: 2.4, sz: 5.5, color: 0x4aa86a },
+        // Hull with a red band at the waterline and a pointed bow, the bridge at the back, containers on deck.
+        { shape: "box", x: 0, y: -1.5, z: -1.5, sx: 7, sy: 3.6, sz: 23, color: 0x24426e }, { shape: "box", x: 0, y: -1.6, z: -1.5, sx: 7.1, sy: 1.7, sz: 23.1, color: 0xb23a2c },
+        { shape: "box", x: 0, y: -1.5, z: 10, sx: 4.95, sy: 3.7, sz: 4.95, color: 0x24426e, ry: Math.PI / 4 }, { shape: "box", x: 0, y: 2.1, z: -1.5, sx: 6.6, sy: 0.3, sz: 22.6, color: 0x9a7446, surf: Surf.Planks },
+        { shape: "win", x: 0, y: 2.2, z: -10, sx: 6, sy: 6, sz: 4.4, color: 0xf5f6f4, surf: Surf.Ribbon, a: 2 }, { shape: "box", x: 0, y: 8.2, z: -9.8, sx: 7.4, sy: 1.6, sz: 2.6, color: 0xf5f6f4, surf: Surf.Ribbon, a: 1.6 },
+        { shape: "cyl", x: 0, y: 8.2, z: -12.2, sx: 1.7, sy: 3.2, sz: 1.7, color: 0xd94f4f }, { shape: "cyl", x: 0, y: 10.6, z: -12.2, sx: 1.8, sy: 0.8, sz: 1.8, color: 0x2c323b }, { shape: "box", x: 0, y: 9.8, z: -9.4, sx: 0.2, sy: 4, sz: 0.2, color: 0xc9ced4 },
       ];
+      const tones = [0xe07a2f, 0x3f7fd0, 0x4aa86a, 0xc8372d, 0xe9b83a, 0x8d959e];
+      for (let row = 0; row < 3; row++) for (let i = 0; i < 2; i++) for (let k = 0; k < 2 - (row === 2 ? 1 : 0); k++) parts.push({ shape: "box", x: (i - 0.5) * 2.7, y: 2.4 + k * 2.55, z: -4.4 + row * 5.9, sx: 2.5, sy: 2.5, sz: 5.6, color: tones[(row * 5 + i * 3 + k * 2) % tones.length] as number, surf: Surf.Metal });
       const ship = build(parts);
       root.add(ship);
       const { dx, dz, len } = best;

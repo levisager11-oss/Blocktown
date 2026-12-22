@@ -141,8 +141,8 @@ export const de: Record<string, string> = {
   "insp.construction": "Im Bau", "insp.givenHighway": "Diese Autobahn war schon vor deiner Stadt da. Sie kann nicht geändert werden, aber du kannst Strassen an sie anschliessen.",
 
   // ---- Optionen
-  "opt.language": "Sprache", "opt.sound": "Soundeffekte", "opt.ambience": "Hintergrundgeräusche", "opt.quality": "Grafik", "opt.quality.low": "Schnell", "opt.quality.medium": "Ausgewogen",
-  "opt.quality.high": "Schön (mit Schatten)", "opt.dayNight": "Tag und Nacht", "opt.disasters": "Katastrophen", "opt.disastersChill": "Nie im Chill-Modus.",
+  "opt.language": "Sprache", "opt.sound": "Soundeffekte", "opt.ambience": "Hintergrundgeräusche", "opt.quality": "Grafik", "opt.quality.auto": "Automatisch", "opt.quality.low": "Einfach", "opt.quality.medium": "Schön", "opt.rumble": "Vibration",
+  "opt.quality.high": "Am feinsten", "opt.dayNight": "Tag und Nacht", "opt.disasters": "Katastrophen", "opt.disastersChill": "Nie im Chill-Modus.",
   "opt.advisor": "Berater", "opt.autosave": "Die Stadt wird jede Minute von selbst gespeichert.", "opt.cameraPad": "Kamera-Tasten",
 
   // ---- Menüs
@@ -155,7 +155,7 @@ export const de: Record<string, string> = {
 
   // ---- Berater
   "adv.name": "Berater",
-  "adv.start": "Willkommen im Rathaus! Eine Autobahn führt schon durchs Land. Tippe auf den grünen Bauknopf, wähle Strassen und zeichne eine Strasse, die an der Autobahn beginnt.",
+  "adv.start": "Willkommen im Rathaus! Eine Autobahn führt schon durchs Land. Öffne „Strassen“ und zeichne eine Strasse, die an der Autobahn beginnt.",
   "adv.zoneHomes": "Gute Strasse! Öffne jetzt Zonen im Baumenü und male Häuser daran. Die Leute bauen dort von selbst ihre Zuhause.",
   "adv.zoneJobs": "Die Leute brauchen Arbeit und Läden. Male ein paar Läden und etwas abseits der Häuser Industrie: Fabriken rauchen.",
   "adv.power": "Die Gebäude haben keinen Strom. Baue ein Windrad oder ein Kohlekraftwerk neben eine Strasse. Der Strom läuft entlang der Strassen.",
@@ -232,7 +232,7 @@ export const de: Record<string, string> = {
   "guide.finished": "Deine erste Stadt steht! Als Nächstes kommen Stadtziele: Sie bringen Belohnungen und führen zu Wahrzeichen.",
 
   // ---- der Start und Städte auf Toki
-  "menu.start": "Los geht's", "menu.toki": "Städte auf Toki", "menu.publish": "Auf Toki veröffentlichen", "menu.keep": "Kopie behalten",
+  "menu.start": "Los geht's", "menu.startHint": "Eine kurze Tour durch deine erste Stadt", "menu.board": "Abfahrt", "menu.slots": "{n} von {of}", "lang.code": "de-CH", "menu.toki": "Städte auf Toki", "menu.publish": "Auf Toki veröffentlichen", "menu.keep": "Kopie behalten",
   "new.guide": "Anleitung", "new.guideOn": "Mit Anleitung", "new.guideOff": "Ohne Anleitung",
   "toki.new": "Neu", "toki.friends": "Freunde", "toki.mine": "Meine", "toki.visit": "Besuchen", "toki.report": "Melden", "toki.takeDown": "Entfernen",
   "toki.more": "Mehr zeigen", "toki.empty": "Hier gibt es noch keine Städte.", "toki.emptyMine": "Du hast noch keine Stadt veröffentlicht. Öffne eine deiner Städte und wähle im Menü Veröffentlichen.",
@@ -281,8 +281,8 @@ export const de: Record<string, string> = {
   "ms.popup": "Deine Stadt ist gewachsen!", "ms.now": "Jetzt: {name}", "ms.newThings": "Neu zum Bauen:", "ms.great": "Super!",
   "opt.general": "Allgemein", "opt.graphics": "Grafik", "opt.game": "Spiel", "opt.saver": "Akku sparen", "opt.saverNote": "Höchstens 30 Bilder pro Sekunde und einfachere Grafik. Kühleres Handy, längerer Akku.",
   "adv.traffic2": "Der Verkehr staut sich. Versuch es mit einem Kreisel an einer belebten Kreuzung, mit Einbahnstrassen, Alleen oder einer Buslinie.",
-  "help.build": "Bauen", "help.build.touch": "Tippe auf den grünen Bauknopf und wähle, was du bauen willst. Ein Tippen auf die Karte zeigt, wo es hinkommt: Zieh an den Griffen oder am Gebäude, dann tippe auf das Häkchen.",
-  "help.build.mouse": "Klicke auf den grünen Bauknopf und wähle, was du bauen willst. Klicke auf die Karte, um es zu bauen; Rechtsklick oder Esc geht einen Schritt zurück.",
+  "help.build": "Bauen", "help.build.touch": "Wähle, was du bauen willst: im Regal unten, auf dem Handy mit dem runden Bauknopf. Ein Tippen auf die Karte zeigt, wo es hinkommt: Zieh an den Griffen oder am Gebäude, dann tippe auf das Häkchen.",
+  "help.build.mouse": "Wähle im Regal unten, was du bauen willst. Klicke auf die Karte, um es zu bauen; Rechtsklick oder Esc geht einen Schritt zurück.",
   "note.show": "Premiere {name}! {n} Gäste sind unterwegs.", "note.showOver": "Die Vorstellung {name} ist vorbei: {n} Gäste, {money} aus Tickets. Die Stadt ist bester Laune.",
   "note.showOverChill": "Die Vorstellung {name} ist vorbei: {n} Gäste. Die Stadt ist bester Laune.", "lm.at.opera": "im Opernhaus",
   "lm.nextShow": "Nächste Vorstellung: Tag {day}, {hour}:00 Uhr", "lm.showNow": "Jetzt läuft eine Vorstellung: {n} Gäste", "lm.shows": "Vorstellungen",

@@ -39,6 +39,8 @@ export interface ToolHost {
   confirm(key: string, args: Record<string, string | number>, yes: () => void): void;
   /** Money was spent somewhere: show it floating up from there. */
   spent(cost: number, at: { x: number; y: number; z: number }): void;
+  /** Something was built or torn down there: the player sees and feels it (dust, a small shake, a buzz). */
+  felt(what: "road" | "place" | "gone", at: { x: number; z: number }, w: number, d: number): void;
   /** The line under the tools changed: draw it again. */
   hintChanged(): void;
   toolChanged(): void;
@@ -415,6 +417,7 @@ export class Tools {
     const at = { x: plan.px[mid], y: plan.py[mid], z: plan.pz[mid] };
     if (city.buildRoad(plan)) {
       this.host.sound("road");
+      for (let i = 0; i < plan.px.length; i += Math.max(1, Math.ceil(plan.px.length / 6))) this.host.felt("road", { x: plan.px[i], z: plan.pz[i] }, 9, 9);
       if (!city.chill) this.host.spent(plan.cost, at);
       // Carry on from the end, like drawing a line without lifting the pen.
       this.pts = [this.snap(end.x, end.z, plan.type)];
@@ -437,6 +440,7 @@ export class Tools {
     const box = this.spot.box!;
     if (city.place(tool.kind, this.spot)) {
       this.host.sound("place");
+      this.host.felt("place", box, box.w, box.d);
       if (!city.chill) this.host.spent(PLACE_BY_KIND.get(tool.kind)!.cost, { x: box.x, y: city.terrain.heightAt(box.x, box.z) + 8, z: box.z });
       this.spot = null;
       this.pending = false;
@@ -477,14 +481,15 @@ export class Tools {
       const lot = t.lot;
       if (isPlaced(lot)) {
         const def = PLACE_BY_KIND.get(lot.kind);
-        this.host.confirm("confirm.demolish", { name: "@b." + (def?.key ?? "") }, () => { city.bulldozeLot(lot); this.host.sound("bulldoze"); this.host.inspect(null); });
-      } else if (city.bulldozeLot(lot)) this.host.sound("bulldoze");
+        this.host.confirm("confirm.demolish", { name: "@b." + (def?.key ?? "") }, () => { city.bulldozeLot(lot); this.gone(lot); this.host.inspect(null); });
+      } else if (city.bulldozeLot(lot)) this.gone(lot);
     } else if (t.seg) {
       if (t.seg.fixed) { this.host.toast("why.fixed", "bad"); this.host.sound("error"); }
-      else if (city.bulldozeRoad(t.seg)) this.host.sound("bulldoze");
+      else if (city.bulldozeRoad(t.seg)) { this.host.sound("bulldoze"); const s = t.seg, m = s.n >> 1; this.host.felt("gone", { x: s.px[m], z: s.pz[m] }, 12, 12); }
     }
     this.target = null;
   }
+  private gone(lot: Lot) { this.host.sound("bulldoze"); this.host.felt("gone", lot, lot.w, lot.d); }
 
   private addStop(g: { x: number; z: number }, sx: number, sy: number) {
     const tool = this.tool, city = this.host.city;

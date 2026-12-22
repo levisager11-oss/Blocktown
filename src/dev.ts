@@ -1,13 +1,19 @@
 // A page for looking at the view while developing: builds a test town and shows it.
-import { Kind, LANDMARKS, Road } from "./sim/defs";
+import { Kind, LANDMARKS, Road, SEASON_DAYS } from "./sim/defs";
 import { View } from "./render/view";
+import { showTown } from "./showtown";
+import { packCity } from "./sim/share";
 import { Bot } from "../tests/bot";
 import { addWater, buildTown, newCity, placeNear, road, run, startSpot, zoneAll } from "../tests/helpers";
 
 const q = new URLSearchParams(location.search);
-const city = newCity({ seed: Number(q.get("seed") ?? 7), mode: (q.get("mode") as "chill") ?? "chill", size: (q.get("size") as "small") ?? "small" });
+const show = q.get("show") ? showTown(Number(q.get("days") ?? 24)) : null;
+if (show?.failed.length) console.log("not built: " + show.failed.join(" | "));
+const city = show?.city ?? newCity({ seed: Number(q.get("seed") ?? 7), mode: (q.get("mode") as "chill") ?? "chill", size: (q.get("size") as "small") ?? "small" });
 let origin = { x: 0, z: 0 };
-if (q.get("roads")) {
+if (show) {
+  origin = { x: Number(q.get("x") ?? 540) - 80, z: Number(q.get("z") ?? 660) - 60 };
+} else if (q.get("roads")) {
   // The new roads side by side: avenues with lights, a roundabout, one-way streets, a tram line.
   const s = startSpot(city, 300);
   const ux = -s.dz, uz = s.dx, vx = s.dx, vz = s.dz;
@@ -76,11 +82,14 @@ view.focus(origin.x + (q.get("bot") ? 0 : 80), origin.z + (q.get("bot") ? 0 : 60
 view.cam.yaw = view.goal.yaw = Number(q.get("yaw") ?? 0.7);
 view.cam.pitch = view.goal.pitch = Number(q.get("pitch") ?? 0.75);
 if (q.get("hour")) city.hours = Math.floor(city.hours / 24) * 24 + Number(q.get("hour"));
+// The weather and the season can be picked, for looking at one thing at a time.
+if (q.get("season")) city.hours = city.hour + 24 * Math.round((Math.floor(city.day / SEASON_DAYS / 4) * 4 + Number(q.get("season")) + 0.5) * SEASON_DAYS);
+if (q.get("sky")) { const W = city.weather, wet = q.get("sky") !== "clear"; W.sky = q.get("sky") as "clear"; W.cloud = wet ? 0.8 : 0.05; W.rain = q.get("sky") === "rain" || q.get("sky") === "snow" ? 0.7 : 0; W.fog = q.get("sky") === "fog" ? 1 : 0; W.snowCover = q.get("sky") === "snow" || q.get("white") ? 1 : 0; }
 if (q.get("info")) view.infoView = q.get("info") as "value";
 let last = performance.now();
 let frames = 0;
 function loop(now: number) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
   last = now;
   if (!q.get("freeze")) city.step(dt);
   view.frame(dt);
@@ -91,3 +100,4 @@ function loop(now: number) {
 requestAnimationFrame(loop);
 (window as unknown as { city: unknown; view: unknown }).city = city;
 (window as unknown as { city: unknown; view: unknown }).view = view;
+(window as unknown as { pack: unknown }).pack = () => packCity(city);

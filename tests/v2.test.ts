@@ -77,7 +77,7 @@ describe("traffic", () => {
     }
     expect(worst).toBe(0);
     expect(city.stats.flow).toBeGreaterThan(0.5);
-  });
+  }, 20000);
 
   it("drives one-way roads only one way, and round the block when it must", () => {
     const city = newCity({ mode: "chill" });

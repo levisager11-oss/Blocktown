@@ -17,9 +17,11 @@ import { GuideCard } from "./guide";
 import { Panels } from "./panels";
 
 export interface Settings {
-  lang: "en" | "de"; sfx: number; ambience: number; quality: "low" | "medium" | "high"; dayNight: boolean; advisor: boolean; pad: boolean;
+  lang: "en" | "de"; sfx: number; ambience: number; quality: "auto" | "low" | "medium" | "high"; dayNight: boolean; advisor: boolean; pad: boolean;
   /** Draw at most 30 pictures a second, to save the battery. */
   saver: boolean;
+  /** Little buzzes on phones when something is built. */
+  rumble: boolean;
 }
 export interface GameApi {
   city: City; view: View; tools: Tools; settings: Settings; thumbs: Thumbs;
@@ -29,6 +31,8 @@ export interface GameApi {
   sound(name: Sfx): void;
   saveSettings(): void;
   saveNow(quiet?: boolean): void;
+  /** Paper and fireworks over the town. */
+  celebrate(): void;
   openMenu(): void;
 }
 
@@ -69,7 +73,7 @@ function roadPic(type: Road): string {
 }
 
 /** The advisor: a friendly mayor's assistant. */
-const AVATAR = `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#9fd8ff"/><path d="M10 64c2-14 11-20 22-20s20 6 22 20z" fill="#2c3f70"/><path d="M27 44l5 9 5-9z" fill="#fff"/><path d="M30.5 46h3l1 10-2.5 3-2.5-3z" fill="#ff5a4f"/><circle cx="32" cy="29" r="15" fill="#ffd6b0"/><path d="M17 27c0-11 7-16 15-16s15 5 15 16c-3-6-8-8-15-8s-12 2-15 8z" fill="#7a4a2a"/><circle cx="26" cy="29" r="2.2" fill="#233052"/><circle cx="38" cy="29" r="2.2" fill="#233052"/><path d="M26 36c3 3 9 3 12 0" stroke="#233052" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="33.5" r="2.5" fill="#ff9b8a" opacity=".6"/><circle cx="42.5" cy="33.5" r="2.5" fill="#ff9b8a" opacity=".6"/></svg>`;
+const AVATAR = `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#a9c8c9"/><path d="M0 46c14-7 24-5 34-2s20 1 30-4v24H0z" fill="#7fa05f"/><path d="M8 64c2-13 11-18 24-18s22 5 24 18z" fill="#1d4b50"/><path d="M27 46l5 8 5-8z" fill="#fff8e8"/><path d="M30.8 48h2.400l1 9-2.200 3-2.200-3z" fill="#b63a29"/><circle cx="22" cy="57" r="1.500" fill="#e3c17c"/><circle cx="42" cy="57" r="1.500" fill="#e3c17c"/><path d="M19 27h26v6c0 9-6 15-13 15s-13-6-13-15z" fill="#f2c9a4"/><path d="M19 28v7l-2.500-3v-4zM45 28v7l2.500-3v-4z" fill="#e6b48c"/><path d="M18 28c0-3 28-3 28 0l-1 3c-5-2-21-2-26 0z" fill="#8f8a80"/><path d="M15 17c4-7 30-7 34 0l-2 7H17z" fill="#b63a29"/><path d="M17 23h30v4.500H17z" fill="#2b1d16"/><path d="M15.500 27.500c8-2.500 25-2.500 33 0-5 4-28 4-33 0z" fill="#1d1511"/><circle cx="32" cy="20" r="3" fill="#e3c17c"/><circle cx="26.500" cy="34" r="1.900" fill="#2b251d"/><circle cx="37.500" cy="34" r="1.900" fill="#2b251d"/><path d="M24 39.500c4-3 12-3 16 0-2 2.500-6 1-8 0-2 1-6 2.500-8 0z" fill="#8f8a80"/><path d="M28.500 43c2 1.500 5 1.500 7 0" stroke="#8a4a36" stroke-width="1.500" fill="none" stroke-linecap="round"/></svg>`;
 
 interface Item {
   id: string; name: string; desc: string; cost?: number; costText?: string; unlock: number; on: boolean; pick: () => void;
@@ -93,6 +97,8 @@ export class UI {
   private fan = h("div", { class: "fan" });
   private fanBack = h("div", { class: "fan-back" });
   private drawer = h("div", { class: "drawer hidden" });
+  /** On larger screens: every group of buildings on a shelf at the bottom, instead of the round button. */
+  private shelf = h("div", { class: "shelf" });
   private toolbar = h("div", { class: "toolbar hidden" });
   private toasts = h("div", { class: "toasts" });
   private advisor = h("div", { class: "advisor" });
@@ -136,7 +142,7 @@ export class UI {
     // Over the start menu a sheet has a dim backdrop (the interface layer itself): a tap on it closes the sheet.
     this.root.addEventListener("click", (e) => { if (e.target === this.root && this.panels.current) this.panels.close(); });
     this.fanBack.addEventListener("pointerdown", () => this.closeFan());
-    this.root.append(this.over, this.viewing, this.toasts, this.pad, this.advisor, this.guide.el, this.fanBack, this.dock, this.drawer, this.toolbar, this.panels.el, this.modal);
+    this.root.append(this.over, this.viewing, this.toasts, this.pad, this.advisor, this.guide.el, this.fanBack, this.dock, this.shelf, this.drawer, this.toolbar, this.panels.el, this.modal);
     this.toolChanged();
     this.update(true);
   }
@@ -154,8 +160,8 @@ export class UI {
     ring.setAttribute("viewBox", "0 0 68 68");
     const back = document.createElementNS(NS, "circle"), front = document.createElementNS(NS, "circle");
     for (const c of [back, front]) { c.setAttribute("cx", "34"); c.setAttribute("cy", "34"); c.setAttribute("r", "31"); }
-    back.setAttribute("stroke", "rgba(29,42,77,0.55)");
-    front.setAttribute("stroke", "#5ad16a");
+    back.setAttribute("stroke", "rgba(12,37,41,0.75)");
+    front.setAttribute("stroke", "#7fd68a");
     front.setAttribute("stroke-linecap", "round");
     front.setAttribute("stroke-dasharray", String(2 * Math.PI * 31));
     ring.append(back, front);
@@ -212,12 +218,53 @@ export class UI {
       h("div", { style: { position: "relative" } }, this.fan, this.fab),
       side("purple", "layers", "cat.views", () => { this.closeFan(); this.openDrawer("views"); }));
     this.drawFan();
+    this.drawShelf();
+  }
+
+  /** The shelf: tear down, every group of buildings, and the views. */
+  private drawShelf() {
+    const game = this.game;
+    const button = (id: string, ic: string, label: string, act: () => void, unlock = 0) => {
+      const locked = !this.city.unlocked(unlock);
+      const b = h("button", { class: "k-" + id + (locked ? " locked" : ""), title: t(label), onclick: () => {
+        if (locked) { this.toast("ui.locked", "warn", { name: milestoneName(unlock) }); game.sound("error"); return; }
+        act();
+      } }, icon(ic), h("span", null, t(label)));
+      b.dataset.id = id;
+      if (locked) b.append(icon("lock", "lk"));
+      return b;
+    };
+    const open = (id: CatId) => () => {
+      if (this.drawerOpen && this.cat === id) { game.sound("close"); this.closeDrawer(); return; }
+      game.sound("pop");
+      if (id !== "views" && game.tools.tool.t !== "inspect" && this.catOf(game.tools.tool) !== id) game.tools.set({ t: "inspect" });
+      this.openDrawer(id);
+    };
+    fill(this.shelf,
+      button("dozer", "dozer", "cat.bulldoze", () => {
+        game.sound("click");
+        this.closeDrawer();
+        game.tools.set(game.tools.tool.t === "bulldoze" ? { t: "inspect" } : { t: "bulldoze" });
+      }), h("i", { class: "gap" }),
+      ...CATS.map((c) => button(c.id, c.icon, "cat." + c.id, open(c.id), c.unlock)), h("i", { class: "gap" }),
+      button("views", "layers", "cat.views", open("views")));
+    this.markShelf();
+  }
+
+  /** Which group on the shelf is in use, and whether the first road is still waiting. */
+  private markShelf() {
+    const tool = this.game.tools.tool;
+    const on = this.drawerOpen ? this.cat : tool.t === "bulldoze" ? "dozer" : tool.t === "inspect" ? "" : this.catOf(tool);
+    for (const b of this.shelf.querySelectorAll("button")) {
+      b.classList.toggle("on", b.dataset.id === on);
+      b.classList.toggle("hello", b.dataset.id === "roads" && !on && !(this.city.count.roads > 0));
+    }
   }
 
   private drawFan() {
     const n = CATS.length, narrow = innerWidth < 500;
     // On short screens (Toki's small box) a lower arch, so the top of it stays clear of the top bar.
-    const rx = narrow ? Math.min(160, innerWidth / 2 - 34) : 230, ry = Math.min(narrow ? 200 : 190, innerHeight - 130);
+    const rx = narrow ? Math.min(160, innerWidth / 2 - 34) : 230, ry = Math.min(narrow ? 200 : 190, innerHeight - (innerHeight < 420 ? 142 : 130));
     fill(this.fan, ...CATS.map((c, i) => {
       // A half ellipse above the button, from left to right.
       const a = Math.PI - (i / (n - 1)) * Math.PI;
@@ -266,6 +313,7 @@ export class UI {
     this.dock.classList.add("hidden");
     this.toolbar.classList.add("hidden");
     this.fab.classList.add("open");
+    this.markShelf();
     this.drawAdvisor();
   }
   closeDrawer() {
@@ -437,6 +485,7 @@ export class UI {
     this.dock.classList.toggle("hidden", active || this.drawerOpen);
     this.toolbar.classList.toggle("hidden", !active || this.drawerOpen);
     this.fab.classList.toggle("hello", !(this.city.count.roads > 0));
+    this.markShelf();
     if (active) this.closeFan();
     this.toolKey = "";
     this.hintChanged();
@@ -552,6 +601,7 @@ export class UI {
         unlocked.length ? h("div", { class: "unlocked" }, ...unlocked) : null,
         h("button", { class: "btn green", onclick: () => { this.game.sound("coins"); this.closePopup(); } }, t("ms.great")));
       this.game.sound("milestone");
+      this.game.celebrate();
       return box;
     });
     this.refreshTools();
@@ -855,6 +905,7 @@ export class UI {
   /** Something unlocked: draw the menus again. */
   refreshTools() {
     if (this.fanOpen) this.drawFan();
+    this.drawShelf();
     if (this.drawerOpen) this.drawDrawer();
     this.toolKey = "";
     this.toolChanged();
@@ -876,9 +927,10 @@ export class UI {
     this.dock = h("div", { class: "dock" });
     this.fab = h("button", { class: "fab", "aria-label": "Build" });
     this.fan = h("div", { class: "fan" });
+    this.shelf = h("div", { class: "shelf" });
     this.buildHud();
     this.buildDock();
-    this.root.append(this.over, this.viewing, this.toasts, this.pad, this.advisor, this.guide.el, this.fanBack, this.dock, this.drawer, this.toolbar, this.panels.el, this.modal);
+    this.root.append(this.over, this.viewing, this.toasts, this.pad, this.advisor, this.guide.el, this.fanBack, this.dock, this.shelf, this.drawer, this.toolbar, this.panels.el, this.modal);
     this.refreshTools();
     this.update(true);
   }
@@ -988,7 +1040,7 @@ function confetti(canvas: HTMLCanvasElement) {
   const g = canvas.getContext("2d");
   if (!g) return;
   const W = (canvas.width = innerWidth), H = (canvas.height = innerHeight);
-  const colors = ["#ffcf3f", "#5ad16a", "#4fb0ff", "#ff6b5e", "#b085ff", "#3fd1c0", "#ffffff"];
+  const colors = ["#eebd55", "#58a765", "#5b93c4", "#d65a46", "#f5eddc", "#3d9c92", "#e3c17c"];
   const bits = Array.from({ length: 140 }, () => ({
     x: W / 2 + (Math.random() - 0.5) * 120, y: H * 0.42, vx: (Math.random() - 0.5) * 16, vy: -6 - Math.random() * 14,
     r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, w: 6 + Math.random() * 6, h: 3 + Math.random() * 4, c: colors[Math.floor(Math.random() * colors.length)],

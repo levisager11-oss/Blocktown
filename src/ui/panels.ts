@@ -409,13 +409,14 @@ export class Panels {
         this.slider(t("opt.ambience"), 0, 100, 5, Math.round(s.ambience * 100), (v) => v + "%", (v) => { s.ambience = v / 100; game.saveSettings(); })),
       this.box(t("opt.graphics"), "city",
         // While the battery saver is on, the graphics stay simple: their choice is dimmed until it is off.
-        seg(t("opt.quality"), s.saver ? "low" : s.quality, [["low", t("opt.quality.low")], ["medium", t("opt.quality.medium")], ["high", t("opt.quality.high")]], (v) => { s.quality = v; }, s.saver),
+        seg(t("opt.quality"), s.saver ? "low" : s.quality, [["auto", t("opt.quality.auto")], ["low", t("opt.quality.low")], ["medium", t("opt.quality.medium")], ["high", t("opt.quality.high")]], (v) => { s.quality = v; }, s.saver),
         toggle(t("opt.saver"), s.saver, (v) => { s.saver = v; setTimeout(() => { if (this.current === "options") this.draw(); }, 0); }, t("opt.saverNote")),
         toggle(t("opt.dayNight"), s.dayNight, (v) => { s.dayNight = v; })),
       this.box(t("opt.game"), "star",
         toggle(t("opt.disasters"), city.disastersOn && !city.chill, (v) => { city.disastersOn = v; }, city.chill ? t("opt.disastersChill") : ""),
         toggle(t("opt.advisor"), s.advisor, (v) => { s.advisor = v; }),
         toggle(t("opt.cameraPad"), s.pad, (v) => { s.pad = v; }),
+        game.touch && typeof navigator.vibrate === "function" ? toggle(t("opt.rumble"), s.rumble, (v) => { s.rumble = v; }) : null,
         h("p", { class: "note" }, t("opt.autosave"))),
     ];
   }

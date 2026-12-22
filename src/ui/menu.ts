@@ -1,12 +1,13 @@
 // The menus: the start screen, founding a new city, the list of saved cities, cities shared on Toki.
 import type { CityOptions } from "../sim/city";
-import type { MapSize, Mode } from "../sim/defs";
-import { SlotInfo, freeSlot, listSlots } from "../sim/save";
+import { MAP_SIZES, MapSize, Mode } from "../sim/defs";
+import { MAX_SLOTS, SlotInfo, freeSlot, listSlots } from "../sim/save";
 import { seedFromText } from "../sim/util";
 import { Creation, ShareState, errorKey, listCities, reportCity, takeDownCity } from "../toki";
 import { fill, h } from "./dom";
 import { num, t } from "./i18n";
 import { icon } from "./icons";
+import { logoSvg } from "./logo";
 
 export interface MenuHost {
   /** Is a real city (not just the backdrop) loaded? */
@@ -16,6 +17,10 @@ export interface MenuHost {
   /** One tap to a guided first town with sensible defaults. */
   startGuided(): void;
   load(slot: number): void;
+  /** Back to the town that stands behind the start menu (after looking at land for a new city). */
+  home(): void;
+  /** The last picture taken of a saved city, or "". */
+  shot(slot: number): string;
   /** Is the city open a visit (a copy of a city from Toki that is not kept yet)? */
   visiting: boolean;
   keepCopy(): void;
@@ -43,6 +48,9 @@ export interface MenuHost {
 export const NAMES = ["Brookfield", "Maple Bay", "Stonebridge", "Lindenau", "Sonnental", "Riverton", "Pinecrest", "Kieselbach", "Oakhaven", "Windmere", "Blockheim", "Silverlake", "Falkenried", "Ambergate", "Rosenau", "Northpoint"];
 const MODE_ICON: Record<Mode, string> = { chill: "sun", normal: "city", hard: "fire" };
 
+/** How large the little boards for choosing a map size are drawn. */
+const BOARD: Record<MapSize, number> = { small: 22, medium: 30, large: 39 };
+
 type Screen = "main" | "new" | "load" | "toki" | "publish";
 
 export class Menu {
@@ -53,9 +61,11 @@ export class Menu {
     { list: "new", items: [], next: null, loading: false, error: "", open: "", asked: 0 };
   private pub = { name: "", picture: "", busy: false, error: "" };
 
-  constructor(readonly host: MenuHost) {}
+  constructor(readonly host: MenuHost) { setInterval(() => { if (this.open) this.tick(); }, 5000); }
 
   get open() { return !this.el.classList.contains("hidden"); }
+  /** Does the town behind the menu show (and not the land for a new city)? */
+  get atHome() { return this.open && this.screen !== "new"; }
   show(screen: Screen = "main") {
     this.screen = screen;
     this.el.classList.remove("hidden");
@@ -66,8 +76,16 @@ export class Menu {
   hide() { this.el.classList.add("hidden"); }
   redraw() { if (this.open) this.draw(); }
 
-  private button(label: string, act: () => void, cls = "", ic = "", sub = ""): HTMLElement {
-    return h("button", { class: "btn menu-btn-big " + cls, onclick: () => { this.host.click(); act(); } }, ic ? icon(ic) : null, label, sub ? h("span", { class: "sub" }, sub) : null);
+  /** A line of the departure board. */
+  private button(label: string, act: () => void, ic: string, sub = ""): HTMLElement {
+    return h("button", { class: "dep", onclick: () => { this.host.click(); act(); } }, icon(ic), label, sub ? h("span", { class: "sub" }, sub) : null);
+  }
+  /** The first line: where to go now, with the town's name in split-flap letters. */
+  private first(label: string, act: () => void, name = "", small = ""): HTMLElement {
+    const short = name.length <= 14;
+    return h("button", { class: "dep first", "aria-label": name ? `${label}: ${name}` : label, onclick: () => { this.host.click(); act(); } }, icon("play"),
+      h("span", { class: "two" }, label,
+        name ? (short ? h("span", { class: "flap" }, ...[...name].map((c, i) => h("i", { style: { "--i": String(i) } }, c === " " ? "\u00a0" : c))) : h("small", null, name)) : small ? h("small", null, small) : null));
   }
 
   private draw() {
@@ -76,23 +94,25 @@ export class Menu {
     if (this.screen === "toki") return this.drawShared();
     if (this.screen === "publish") return this.drawPublish();
     const host = this.host, slots = listSlots().sort((a, b) => b.savedAt - a.savedAt);
+    if (!host.playing) host.home();
     const items: HTMLElement[] = [];
     if (host.playing) {
-      items.push(this.button(t("menu.resume"), () => host.resume(), "green", "play"));
-      if (host.visiting) items.push(this.button(t("menu.keep"), () => host.keepCopy(), "blue", "copy"));
-      else items.push(this.button(t("menu.save"), () => host.save(), "blue", "save"));
-      if (host.shareState === "ready") items.push(this.button(t("menu.publish"), () => this.show("publish"), "purple", "upload"));
+      items.push(this.first(t("menu.resume"), () => host.resume(), host.cityName()));
+      if (host.visiting) items.push(this.button(t("menu.keep"), () => host.keepCopy(), "copy"));
+      else items.push(this.button(t("menu.save"), () => host.save(), "save"));
+      if (host.shareState === "ready") items.push(this.button(t("menu.publish"), () => this.show("publish"), "upload"));
     } else if (slots.length) {
-      items.push(this.button(t("menu.continue"), () => host.load(slots[0].slot), "green", "play", slots[0].name));
+      items.push(this.first(t("menu.continue"), () => host.load(slots[0].slot), slots[0].name));
+    } else {
+      // A first-time player gets one big button that goes straight into a guided town.
+      items.push(this.first(t("menu.start"), () => { if (freeSlot()) host.startGuided(); else this.show("load"); }, "", t("menu.startHint")));
     }
-    // A first-time player gets one big button that goes straight into a guided town.
-    if (!host.playing && !slots.length) items.push(this.button(t("menu.start"), () => { if (freeSlot()) host.startGuided(); else this.show("load"); }, "green", "play"));
-    items.push(this.button(t("menu.new"), () => this.startDraft(), "gold", "hammer"));
-    if (slots.length) items.push(this.button(t("menu.load"), () => this.show("load"), "", "city"));
-    if (host.shareState !== "off") items.push(this.button(t("menu.toki"), () => this.show("toki"), "", "globe"));
-    items.push(this.button(t("menu.options"), () => host.openPanel("options"), "", "gear"));
-    items.push(this.button(t("menu.help"), () => host.openPanel("help"), "", "help"));
-    if (document.fullscreenEnabled) items.push(this.button(t("menu.fullscreen"), () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen().catch(() => {}); }, "", "full"));
+    items.push(this.button(t("menu.new"), () => this.startDraft(), "hammer"));
+    if (slots.length) items.push(this.button(t("menu.load"), () => this.show("load"), "city", t("menu.slots", { n: slots.length, of: MAX_SLOTS })));
+    if (host.shareState !== "off") items.push(this.button(t("menu.toki"), () => this.show("toki"), "globe"));
+    items.push(this.button(t("menu.options"), () => host.openPanel("options"), "gear"));
+    items.push(this.button(t("menu.help"), () => host.openPanel("help"), "help"));
+    if (document.fullscreenEnabled) items.push(this.button(t("menu.fullscreen"), () => { if (document.fullscreenElement) void document.exitFullscreen(); else void document.documentElement.requestFullscreen().catch(() => {}); }, "full"));
     // Once, for players who already had cities when the guided town came: try it or not, then never again.
     const offer = !host.playing && slots.length && host.offerGuide
       ? h("div", { class: "offer" }, h("b", null, icon("star"), t("offer.title")), h("p", null, t("offer.text")),
@@ -101,9 +121,19 @@ export class Menu {
           h("button", { class: "btn small", onclick: () => { host.click(); host.answerOffer(false); } }, t("offer.no"))))
       : null;
     fill(this.el, h("div", { class: "menu-card main" },
-      h("div", { class: "logo" }, h("span", { class: "blocks" }, h("i"), h("i"), h("i")), h("h1", null, t("game.name")), h("p", null, t("game.tagline"))),
+      h("h1", { class: "logo", html: logoSvg() }),
       offer,
-      h("div", { class: "menu-list" }, ...items)));
+      h("div", { class: "board" }, h("div", { class: "board-in" },
+        h("div", { class: "board-top" }, t("menu.board"), this.clock),
+        h("div", { class: "menu-list" }, ...items)))));
+    this.tick();
+  }
+
+  /** The board's clock shows the real time. */
+  private clock = h("time");
+  private tick() {
+    const now = new Date();
+    this.clock.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
   }
 
   private startDraft() {
@@ -128,7 +158,7 @@ export class Menu {
       h("div", { class: "field" }, h("span", null, t("new.mode")),
         pick<Mode>(["chill", "normal", "hard"], d.mode, (m) => h("span", null, h("b", null, icon(MODE_ICON[m]), t("mode." + m)), h("small", null, t("mode." + m + ".d"))), (m) => { d.mode = m; }, "modes")),
       h("div", { class: "field" }, h("span", null, t("new.size")),
-        pick<MapSize>(["small", "medium", "large"], d.size, (s) => t("size." + s), (s) => { d.size = s; host.preview(d.seed, d.size); }, "sizes")),
+        pick<MapSize>(["small", "medium", "large"], d.size, (s) => h("span", { style: { display: "contents" } }, h("i", { style: { width: BOARD[s] + "px", height: BOARD[s] + "px" } }), t("size." + s), h("small", null, (MAP_SIZES[s] * 8 / 1000).toLocaleString(t("lang.code"), { maximumFractionDigits: 1 }) + " km")), (s) => { d.size = s; host.preview(d.seed, d.size); }, "sizes")),
       h("label", { class: "field" }, h("span", null, t("new.seed")),
         h("div", { class: "seed" }, seed, big(t("new.roll"), () => { d.seed = Math.floor(Math.random() * 900000) + 100000; host.preview(d.seed, d.size); this.draw(); }, "purple small", "turnR")),
         h("small", null, t("new.seedHint"))),
@@ -140,11 +170,15 @@ export class Menu {
 
   private drawLoad() {
     const host = this.host, slots = listSlots().sort((a, b) => b.savedAt - a.savedAt);
-    const card = (s: SlotInfo) => h("div", { class: "slot" },
-      h("span", { class: "mode-dot" }, icon(MODE_ICON[s.mode])),
-      h("div", null, h("b", null, s.name), h("small", null, t("load.info", { pop: num(s.pop), day: s.day + 1, mode: t("mode." + s.mode) }))),
-      h("button", { class: "btn green small", onclick: () => { host.click(); host.load(s.slot); } }, icon("play"), t("load.play")),
-      h("button", { class: "btn red small", title: t("load.delete"), style: { width: "40px", padding: "0 0 4px" }, onclick: () => host.confirm("confirm.deleteCity", { name: s.name }, () => { host.remove(s.slot); this.draw(); }) }, icon("close")));
+    const card = (s: SlotInfo) => {
+      const shot = host.shot(s.slot);
+      return h("div", { class: "slot" },
+        h("button", { class: "shot", "aria-label": `${t("load.play")}: ${s.name}`, onclick: () => { host.click(); host.load(s.slot); } }, shot ? h("img", { src: shot, alt: "" }) : icon(MODE_ICON[s.mode])),
+        h("div", null, h("b", null, s.name), h("small", null, t("load.info", { pop: num(s.pop), day: s.day + 1, mode: t("mode." + s.mode) })),
+          h("div", { class: "c-act" },
+            h("button", { class: "btn green small", onclick: () => { host.click(); host.load(s.slot); } }, icon("play"), t("load.play")),
+            h("button", { class: "btn red small", title: t("load.delete"), "aria-label": `${t("load.delete")}: ${s.name}`, onclick: () => host.confirm("confirm.deleteCity", { name: s.name }, () => { host.remove(s.slot); this.draw(); }) }, icon("trash")))));
+    };
     fill(this.el, h("div", { class: "menu-card wide" },
       h("h2", null, t("load.title")),
       ...(slots.length ? slots.map(card) : [h("p", { class: "note" }, t("load.empty"))]),

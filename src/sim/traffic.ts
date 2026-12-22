@@ -61,6 +61,15 @@ export function dayProfile(hour: number): number {
   return 0.3;
 }
 
+/** How far to the right of the middle of the road a lane runs. */
+export function laneOffset(type: number, lane: number): number {
+  const def = ROADS[type], hw = def.width / 2;
+  if (lane === TRACK) return 1.7;
+  if (def.oneway) return -hw + 1 + (lane + 0.5) * ((def.width - 2) / def.lanes);
+  const inner = def.tram ? 3.4 : 0.25;
+  return inner + (lane + 0.5) * ((hw - 0.5 - inner) / def.lanes);
+}
+
 /** Is this road one a vehicle may use in that direction? */
 const allowed = (seg: RSeg, dir: number, tram: boolean) => (tram ? !!ROADS[seg.type].tram : !(ROADS[seg.type].oneway && dir === 1));
 
@@ -519,17 +528,10 @@ export class Traffic {
 
   /** Works out where a vehicle stands in the world from where it is on its road. */
   private place(a: Agent) {
-    const seg = a.segs[a.i], dir = a.dirs[a.i], def = ROADS[seg.type];
+    const seg = a.segs[a.i], dir = a.dirs[a.i];
     this.city.roads.pos(seg, dir ? seg.len - a.s : a.s, P);
     const sx = dir ? -P.dx : P.dx, sz = dir ? -P.dz : P.dz;
-    const hw = def.width / 2;
-    let off: number;
-    if (a.lane === TRACK) off = 1.7;
-    else if (def.oneway) off = -hw + 1 + (a.lane + 0.5) * ((def.width - 2) / def.lanes);
-    else {
-      const inner = def.tram ? 3.4 : 0.25;
-      off = inner + (a.lane + 0.5) * ((hw - 0.5 - inner) / def.lanes);
-    }
+    const off = laneOffset(seg.type, a.lane);
     a.x = P.x - sz * off;
     a.z = P.z + sx * off;
     a.y = P.y;
