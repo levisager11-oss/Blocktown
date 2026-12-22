@@ -3,7 +3,7 @@
 
 export type Sfx =
   | "click" | "open" | "close" | "road" | "zone" | "place" | "bulldoze" | "error"
-  | "cash" | "notify" | "warn" | "milestone" | "achievement" | "siren" | "thunder" | "grow" | "step" | "crowd";
+  | "cash" | "notify" | "warn" | "milestone" | "achievement" | "siren" | "thunder" | "grow" | "step" | "crowd" | "pop" | "whoosh" | "coins";
 
 export interface Ambience {
   /** 0 to 1 each. */
@@ -439,6 +439,21 @@ export class Sound {
         this.noiseBurst(out, t, 2.6, "bandpass", 900, 0.6, 0.34, false, 0.6);
         this.noiseBurst(out, t + 0.2, 2.2, "bandpass", 1900, 0.9, 0.16, false, 0.5);
         this.noiseBurst(out, t, 2.8, "lowpass", 500, 0.7, 0.22, true, 0.8);
+        break;
+      case "pop":
+        this.tone(out, t, 380, 950, 0.07, 0.16, "sine");
+        this.tone(out, t + 0.04, 1400, 1700, 0.05, 0.05, "sine");
+        break;
+      case "whoosh":
+        this.noiseBurst(out, t, 0.2, "bandpass", 1500, 0.6, 0.16, false);
+        this.tone(out, t, 300, 700, 0.12, 0.05, "sine");
+        break;
+      case "coins":
+        for (let i = 0; i < 5; i++) {
+          const f = [E6, G5 * 2, C6 * 2, E6, C6 * 2][i];
+          this.tone(out, t + i * 0.07, f, f, 0.16, 0.08, "sine");
+          this.tone(out, t + i * 0.07, f * 2.01, f * 2.01, 0.08, 0.02, "sine");
+        }
         break;
       case "grow":
         this.tone(out, t, 500, 900, 0.06, 0.12, "sine");

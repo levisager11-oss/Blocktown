@@ -1,18 +1,27 @@
 {
   "title": "Blocktown",
   "slug": "blocktown",
-  "description": "Build your own city in 3D. Start with a guided first town, then draw curved roads, paint zones and watch houses, shops and towers grow. Keep traffic flowing and your citizens happy, unlock six landmarks from a monument to an airport, chase city goals, and share your city on Toki for others to visit. Play it chill with endless money, or grow from a camp to a megacity.",
-  "description_de": "Bau deine eigene Stadt in 3D. Starte mit einer geführten ersten Stadt, zeichne dann geschwungene Strassen, male Zonen und sieh zu, wie Häuser, Läden und Türme wachsen. Halte den Verkehr im Fluss und deine Einwohner glücklich, schalte sechs Wahrzeichen vom Denkmal bis zum Flughafen frei, jage Stadtziele und teile deine Stadt auf Toki, damit andere sie besuchen. Spiel entspannt mit endlos Geld oder wachse vom Lager zur Megastadt.",
+  "description": "Build your own city in 3D. Start with a guided first town, then draw curved roads, one-way streets, roundabouts and tunnels, paint zones and watch houses, shops and towers grow. Keep traffic flowing with trams, buses and metros, make your citizens happy, unlock twelve landmarks from a city hall to a space centre, chase city goals, and share your city on Toki for others to visit. Play it chill with endless money, or grow from a camp to a megacity.",
+  "description_de": "Bau deine eigene Stadt in 3D. Starte mit einer geführten ersten Stadt, zeichne dann geschwungene Strassen, Einbahnstrassen, Kreisel und Tunnel, male Zonen und sieh zu, wie Häuser, Läden und Türme wachsen. Halte den Verkehr mit Trams, Bussen und Metros im Fluss, mach deine Einwohner glücklich, schalte zwölf Wahrzeichen vom Rathaus bis zum Raumfahrtzentrum frei, jage Stadtziele und teile deine Stadt auf Toki, damit andere sie besuchen. Spiel entspannt mit endlos Geld oder wachse vom Lager zur Megastadt.",
   "controls": "Mouse: left drag moves, right drag turns, wheel zooms. Touch: one finger moves or builds, two fingers move, zoom and turn. Keys: W A S D, Q E, Space to pause.",
   "category": "strategy",
   "engine": "Three.js",
-  "version": "2.0.1",
-  "update_title": "Try the guided first town",
+  "version": "3.0",
+  "update_title": "Your city as a model railway",
   "notes": [
-    "Already building here? The menu now offers you the new guided first town once: a short tour with a reward for every step, and your cities stay as they are"
+    "A whole new look: every building is a small detailed model now, with balconies, roof gardens, chimneys, shop windows and warm lights at night",
+    "Your city stands on a wooden board on a table, with a little steam train running round it",
+    "People walk along the streets, cars stop at the line and turn properly, gardens and blossom trees grow between the houses, and birds, sailing boats and a balloon pass by",
+    "Seasons you can see: blossom in spring, coloured trees in autumn, snow on every roof in winter",
+    "New roads: one-way streets and avenues, roundabouts, tunnels under hills, and tram avenues with tram lines",
+    "Six more landmarks: a city hall, a big wheel park, a TV tower, a cathedral, an opera house and a space centre",
+    "Easier building with a finger: drag a road's handles to move its ends or bend it, then tap the tick",
+    "Smarter traffic: cars use every lane, wait at traffic lights and find their way round jams",
+    "New menus, with pictures of your saved cities, and fireworks when your city grows",
+    "The graphics fit themselves to your phone or computer; you can also choose them in the options, where there is a battery saver too"
   ],
   "cover_image": "cover.jpg",
-  "screenshots": ["shots/1.jpg", "shots/2.jpg", "shots/3.jpg"],
+  "screenshots": ["shots/1.jpg", "shots/2.jpg", "shots/3.jpg", "shots/4.jpg"],
   "score_order": "high",
   "score_format": "points",
   "boards": [
@@ -52,7 +61,7 @@
     {"id": "hard-10k", "name": "Tough mayor", "name_de": "Harte Schule", "description": "Reach 10,000 citizens in Hard mode.", "description_de": "Erreiche 10.000 Einwohner im Modus Schwer.", "icon": "🔥"},
     {"id": "year", "name": "Four seasons", "name_de": "Vier Jahreszeiten", "description": "Lead a city of 500 through a whole year.", "description_de": "Führe eine Stadt mit 500 Einwohnern durch ein ganzes Jahr.", "icon": "📅"},
     {"id": "skyline", "name": "Skyline", "name_de": "Skyline", "description": "Have 50 of the tallest towers.", "description_de": "Hab 50 der höchsten Türme.", "icon": "🏢"},
-    {"id": "landmark", "name": "Landmark", "name_de": "Wahrzeichen", "description": "Build your first landmark: a monument, an arena, a harbour, a stadium, a sky tower or an airport.", "description_de": "Bau dein erstes Wahrzeichen: ein Denkmal, eine Arena, einen Hafen, ein Stadion, einen Himmelsturm oder einen Flughafen.", "icon": "🏛️"},
+    {"id": "landmark", "name": "Landmark", "name_de": "Wahrzeichen", "description": "Build your first landmark, for example a monument, a big wheel park or a cathedral.", "description_de": "Bau dein erstes Wahrzeichen, zum Beispiel ein Denkmal, einen Riesenradpark oder eine Kathedrale.", "icon": "🏛️"},
     {"id": "goals", "name": "Goal getter", "name_de": "Zielstrebig", "description": "Reach 10 city goals.", "description_de": "Erreiche 10 Stadtziele.", "icon": "🎯"},
     {"id": "shared", "name": "On the map", "name_de": "Auf der Karte", "description": "Publish one of your cities on Toki.", "description_de": "Veröffentliche eine deiner Städte auf Toki.", "icon": "📮"}
   ],

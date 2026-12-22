@@ -126,7 +126,7 @@ export const en: Record<string, string> = {
   "exp.roads": "Roads", "exp.loans": "Loans", "exp.power": "Power", "exp.water": "Water", "exp.garbage": "Rubbish", "exp.police": "Police", "exp.fire": "Fire brigade",
   "exp.health": "Health", "exp.edu": "Schools", "exp.parks": "Parks", "exp.transit": "Bus and metro",
   "city.score": "City score", "city.scoreHow": "Citizens × happiness × traffic × education", "city.scoreParts": "{pop} × {happy} × {traffic} × {school}",
-  "city.people": "People", "city.workers": "Workers", "city.jobs": "Jobs", "city.unemployed": "Without work", "city.education": "Education",
+  "city.people": "People", "city.workers": "Workers", "city.jobs": "Jobs", "city.unemployed": "Without work", "city.tourists": "Tourists a day", "city.education": "Education",
   "edu.0": "No school", "edu.1": "Primary school", "edu.2": "High school", "edu.3": "University",
   "city.supply": "Supply", "city.power": "Power", "city.water": "Water", "city.sewage": "Sewage", "city.garbage": "Rubbish", "city.schools": "School places",
   "city.health": "Health care", "city.cleanPower": "Clean power", "city.history": "Citizens over time", "city.map": "Map", "city.seed": "Map code: {seed}",
@@ -142,8 +142,8 @@ export const en: Record<string, string> = {
   "insp.construction": "Being built", "insp.givenHighway": "This highway was here before your city. It can't be changed, but you can join roads to it.",
 
   // ---- options
-  "opt.language": "Language", "opt.sound": "Sound effects", "opt.ambience": "Background sounds", "opt.quality": "Graphics", "opt.quality.low": "Fast", "opt.quality.medium": "Balanced",
-  "opt.quality.high": "Pretty (with shadows)", "opt.dayNight": "Day and night", "opt.disasters": "Disasters", "opt.disastersChill": "Never in chill mode.",
+  "opt.language": "Language", "opt.sound": "Sound effects", "opt.ambience": "Background sounds", "opt.quality": "Graphics", "opt.quality.auto": "Automatic", "opt.quality.low": "Simple", "opt.quality.medium": "Pretty", "opt.rumble": "Vibration",
+  "opt.quality.high": "Finest", "opt.dayNight": "Day and night", "opt.disasters": "Disasters", "opt.disastersChill": "Never in chill mode.",
   "opt.advisor": "Advisor", "opt.autosave": "The city is saved by itself every minute.", "opt.cameraPad": "Camera buttons",
 
   // ---- menus
@@ -156,8 +156,8 @@ export const en: Record<string, string> = {
 
   // ---- advisor
   "adv.name": "Advisor",
-  "adv.start": "Welcome, mayor! A highway already crosses the land. Pick Roads and draw a street that starts on the highway.",
-  "adv.zoneHomes": "Good road! Now pick Zones and paint Houses along it. People will build homes there by themselves.",
+  "adv.start": "Welcome, mayor! A highway already crosses the land. Open Roads and draw a street that starts on the highway.",
+  "adv.zoneHomes": "Good road! Now open Zones in the build menu and paint Houses along it. People will build homes there by themselves.",
   "adv.zoneJobs": "People need work and shops. Paint some Shops, and Industry a little away from the homes: factories smoke.",
   "adv.power": "The buildings have no power. Build a wind turbine or a coal power plant next to a road. Power runs along the roads.",
   "adv.morePower": "There is not enough power for everyone. Build more power plants.",
@@ -187,7 +187,7 @@ export const en: Record<string, string> = {
   "help.services": "Services", "help.services.t": "Schools, clinics, police, fire stations and parks reach the plots around them. The views show how far.",
   "help.traffic": "Traffic", "help.traffic.t": "Every car drives from a real home to a real job or shop. Jams make people unhappy and businesses poorer. Avenues, more connections, buses and the metro help.",
   "help.money": "Money", "help.money.t": "Taxes come in from people and businesses; roads and services cost upkeep. If things get tight: raise taxes a little, lower budgets, or take a loan.",
-  "help.modes": "Modes", "help.keys": "Keys", "help.keys.t": "Space: pause · 1 2 3: speed · Esc: cancel · B: bulldozer",
+  "help.modes": "Modes", "help.keys": "Keys", "help.keys.t": "Space: pause · 1 2 3: speed · Enter: build what waits for a yes · Esc: cancel · B: bulldozer",
 
   // ---- landmarks
   "cat.landmarks": "Landmarks",
@@ -215,9 +215,9 @@ export const en: Record<string, string> = {
   "goal.bus": "Open a bus line", "goal.pop3200": "Grow to {n} citizens", "goal.arena": "Build the arena", "goal.match": "Hold your first match night",
   "goal.tourists": "Welcome {n} tourists", "goal.harbour": "Build the harbour", "goal.pop10k": "Grow to {n} citizens", "goal.stadium": "Build the stadium",
   "goal.crowd": "Fill the stands: {n} fans at one match", "goal.tower": "Build the sky tower", "goal.airport": "Open the airport",
-  "goal.touristDay": "{n} tourists in one day", "goal.landmarks": "Have all {n} landmarks", "goal.pop50k": "Grow to {n} citizens",
+  "goal.touristDay": "{n} tourists in one day", "goal.landmarks": "Build {n} landmarks", "goal.pop50k": "Grow to {n} citizens",
   "adv.goals": "Your town is up and running! Tap the target at the top for city goals: each pays a reward and leads you to landmarks.",
-  "adv.landmarks": "Landmarks are unlocked! Look in the toolbar: a monument makes the land around it worth more and brings tourists.",
+  "adv.landmarks": "Landmarks are unlocked! Open Landmarks in the build menu: they bring tourists, and the land around them is worth more.",
 
   // ---- the guided first town
   "guide.title": "Your first town", "guide.step": "Step {n} of {all}", "guide.show": "Show me", "guide.skip": "Skip the guide",
@@ -233,7 +233,7 @@ export const en: Record<string, string> = {
   "guide.finished": "Your first town is ready! City goals are next: they pay rewards and lead to landmarks.",
 
   // ---- the start and sharing on Toki
-  "menu.start": "Start building", "menu.toki": "Cities on Toki", "menu.publish": "Publish on Toki", "menu.keep": "Keep a copy",
+  "menu.start": "Start building", "menu.startHint": "A short tour of your first town", "menu.board": "Departures", "menu.slots": "{n} of {of}", "lang.code": "en", "menu.toki": "Cities on Toki", "menu.publish": "Publish on Toki", "menu.keep": "Keep a copy",
   "new.guide": "Guide", "new.guideOn": "Guided first steps", "new.guideOff": "No guide",
   "toki.new": "New", "toki.friends": "Friends", "toki.mine": "Mine", "toki.visit": "Visit", "toki.report": "Report", "toki.takeDown": "Take down",
   "toki.more": "Show more", "toki.empty": "No cities here yet.", "toki.emptyMine": "You have not published a city yet. Open one of yours and pick Publish in the menu.",
@@ -248,7 +248,45 @@ export const en: Record<string, string> = {
   "err.too_big": "This city is too big to publish.", "err.limit": "You have published a lot today. Take one down or try again tomorrow.",
   "err.name": "That name is not allowed. Please pick another one.", "err.gone": "This city has been taken down.",
   "err.busy": "Toki is busy. Try again in a moment.", "err.error": "Something went wrong. Please try again.", "err.broken": "This city could not be opened.",
-  "help.landmarks": "Landmarks and goals", "help.landmarks.t": "Growing cities unlock six landmarks, one of each: a monument, an arena, a harbour, a stadium, a sky tower and an airport. They bring tourists and money, raise land value, and the arena and stadium hold matches that fill the roads. City goals (the target at the top) show what to aim for next.",
+  "help.landmarks": "Landmarks and goals", "help.landmarks.t": "Growing cities unlock twelve landmarks, one of each: from City Hall and a monument to an airport and a space centre. They bring tourists and money and raise the land value around them; the arena and the stadium hold matches and the opera house holds shows, which fill the roads. City goals (the target at the top) show what to aim for next.",
+
+  // ---- Blocktown 2
+  "ach.title": "Achievement!", "ui.built": "Built", "ui.done": "Done", "ui.swap": "Pick something else", "ui.reverse": "Turn round", "ui.change": "Change",
+  "cath.roads": "Draw roads, then change them", "cath.zones": "Paint zones along roads", "cath.power": "Power runs along the roads", "cath.water": "Water and sewage run along the roads",
+  "cath.services": "They reach the plots around them", "cath.edu": "Better schooling, better jobs", "cath.parks": "Happier people, worth more land", "cath.transit": "Fewer cars on the roads",
+  "cath.landmarks": "One of each. They draw visitors who spend money", "cath.views": "See what the city is like",
+  "tool.tunnel": "Tunnel", "tool.reverse": "Turn one-way round", "tool.roundabout": "Roundabout", "tool.tramLine": "Tram line", "tool.street": "Whole street",
+  "tool.size0": "Small", "tool.size1": "Medium", "tool.size2": "Large",
+  "td.roundabout": "Turns a crossing into a roundabout: traffic keeps moving, no waiting at lights.", "td.upgrade": "Change a road into another kind.",
+  "td.reverse": "Make a one-way road run the other way.", "td.busLine": "Tap roads to place stops. Needs a bus depot.", "td.tramLine": "Tap tram avenues to place stops. Needs a tram depot.",
+  "td.metroLine": "Tap metro stations in order.",
+  "r.oneway": "One-way street", "r.onewayAvenue": "One-way avenue", "r.tramAvenue": "Tram avenue", "r.ring": "Roundabout",
+  "rd.oneway": "Two lanes in one direction. Great for busy blocks.", "rd.onewayAvenue": "Three lanes in one direction for heavy traffic.",
+  "rd.tramAvenue": "Four lanes with tram tracks in the middle. Trams run on them.", "rd.ring": "The ring of a roundabout.",
+  "b.tramDepot": "Tram depot", "bd.tramDepot": "Needed for tram lines. Each depot has room for 10 trams.",
+  "b.cityHall": "City Hall", "bd.cityHall": "The heart of the city: all taxes bring 5% more, and people are a little happier.",
+  "b.ferris": "Big Wheel Park", "bd.ferris": "A big wheel, a carousel and food stalls. Lots of visitors and happy neighbours.",
+  "b.tvTower": "TV Tower", "bd.tvTower": "Seen from everywhere. Raises the value of the land far around it.",
+  "b.cathedral": "Cathedral", "bd.cathedral": "Beautiful and peaceful. Draws many visitors and makes the whole city happier.",
+  "b.opera": "Opera House", "bd.opera": "A night out for the whole city: happier people and many visitors.",
+  "b.space": "Space Centre", "bd.space": "Rockets! Teaches like a university and draws visitors from all over the world.",
+  "hint.roadDraft": "{len} m. Drag the handles to move or bend it.", "hint.tunnelStart": "Tap where the tunnel starts. It runs straight under hills.",
+  "hint.reverse": "Tap a one-way road to turn it round.", "hint.reverseThis": "Turn this road round?", "hint.roundabout": "Tap a crossing of three or more roads.",
+  "hint.roundaboutHere": "A roundabout here?", "hint.zoneStreet": "Tap a street to zone both sides of it.", "hint.tram": "Tap tram avenues to place stops ({n} so far).",
+  "why.noTunnel": "There is no hill to go under", "why.ringSpokes": "Needs a crossing of 3 to 6 roads",
+  "why.tramDepot": "Build a tram depot first", "why.trams": "No free trams: build another tram depot", "why.tracks": "Every stop must be on a tram avenue",
+  "why.needTracks": "Tap a tram avenue", "why.notOneWay": "That is not a one-way road",
+  "feat.roundabout": "Roundabouts", "feat.tram": "Trams", "feat.tunnel": "Tunnels",
+  "insp.oneway": "One-way", "insp.tunnel": "Tunnel",
+  "transit.tram": "Tram line {n}", "transit.busesShort": "Buses", "transit.tramsShort": "Trams", "panel.transitShort": "Transit",
+  "ms.popup": "Your city grew!", "ms.now": "Now a {name}", "ms.newThings": "New things to build:", "ms.great": "Great!",
+  "opt.general": "General", "opt.graphics": "Graphics", "opt.game": "Game", "opt.saver": "Battery saver", "opt.saverNote": "At most 30 pictures a second and simpler graphics. Cooler phone, longer battery.",
+  "adv.traffic2": "Traffic is jammed. Try a roundabout on a busy crossing, one-way streets, avenues, or a bus line.",
+  "help.build": "Building", "help.build.touch": "Pick what to build: from the shelf at the bottom, or with the round build button on a phone. A tap on the map shows where it goes: drag the handles or the building to adjust, then tap the tick.",
+  "help.build.mouse": "Pick what to build from the shelf at the bottom. Click on the map to build it; right click or Esc steps back.",
+  "note.show": "Show night {name}! {n} guests are on their way.", "note.showOver": "The show {name} is over: {n} guests, {money} in tickets. The city is in a great mood.",
+  "note.showOverChill": "The show {name} is over: {n} guests. The city is in a great mood.", "lm.at.opera": "at the opera house",
+  "lm.nextShow": "Next show: day {day}, {hour}:00", "lm.showNow": "A show is on now: {n} guests", "lm.shows": "Shows given",
   "offer.title": "New: a guided first town", "offer.text": "Try it? A short tour with a reward for every step. Your cities stay as they are.",
   "offer.try": "Try it", "offer.no": "No thanks",
 };

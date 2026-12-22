@@ -28,8 +28,8 @@ export const de: Record<string, string> = {
   "rd.street": "Zwei Spuren. Gebäude wachsen daran.", "rd.avenue": "Vier Spuren für viel Verkehr. Gebäude wachsen daran.", "rd.highway": "Schnell, für lange Fahrten. Keine Gebäude daran.",
 
   // ---- Zonen
-  "z.none": "Keine Zone", "z.resLow": "Häuser", "z.resHigh": "Wohnblöcke", "z.comLow": "Läden", "z.comHigh": "Einkaufszentren", "z.industry": "Industrie",
-  "z.office": "Büros", "z.farm": "Bauernhöfe", "z.forestry": "Forstwirtschaft", "z.ore": "Bergbau", "z.oil": "Öl",
+  "z.none": "Keine Zone", "z.resLow": "Häuser", "z.resHigh": "Wohnblöcke", "z.comLow": "Läden", "z.comHigh": "Einkaufs\u00adzentren", "z.industry": "Industrie",
+  "z.office": "Büros", "z.farm": "Bauernhöfe", "z.forestry": "Forst\u00adwirtschaft", "z.ore": "Bergbau", "z.oil": "Öl",
   "zd.resLow": "Zuhause für einige Familien.", "zd.resHigh": "Hohe Häuser für viele Leute. Brauchen gute Dienste, um zu wachsen.", "zd.comLow": "Kleine Läden. Arbeit und Orte zum Einkaufen.",
   "zd.comHigh": "Grosse Geschäfte und Hotels. Viele Jobs.", "zd.industry": "Fabriken. Viele einfache Jobs, aber schmutzig und laut: Halte sie von Wohnhäusern fern.",
   "zd.office": "Saubere Jobs für Leute mit guter Bildung.", "zd.farm": "Baut Pflanzen an. Nur auf fruchtbarem Boden.", "zd.forestry": "Erntet Holz. Nur im Wald.",
@@ -37,10 +37,10 @@ export const de: Record<string, string> = {
   "level": "Stufe {n}",
 
   // ---- Gebäude, die du selbst baust
-  "b.wind": "Windrad", "b.coal": "Kohlekraftwerk", "b.solar": "Solarpark", "b.nuclear": "Atomkraftwerk",
+  "b.wind": "Windrad", "b.coal": "Kohle\u00adkraftwerk", "b.solar": "Solarpark", "b.nuclear": "Atom\u00adkraftwerk",
   "b.pump": "Wasserpumpe", "b.tower": "Wasserturm", "b.outlet": "Abwasserrohr", "b.treatment": "Kläranlage", "b.septic": "Klärgrube",
-  "b.landfill": "Mülldeponie", "b.recycling": "Recyclinghof", "b.incinerator": "Müllverbrennung",
-  "b.police": "Polizeiwache", "b.policeHq": "Polizeizentrale", "b.fire": "Feuerwache", "b.fireHq": "Feuerwehrzentrale",
+  "b.landfill": "Mülldeponie", "b.recycling": "Recyclinghof", "b.incinerator": "Müll\u00adverbrennung",
+  "b.police": "Polizeiwache", "b.policeHq": "Polizei\u00adzentrale", "b.fire": "Feuerwache", "b.fireHq": "Feuerwehr\u00adzentrale",
   "b.clinic": "Praxis", "b.hospital": "Krankenhaus", "b.school": "Grundschule", "b.highSchool": "Gymnasium", "b.university": "Universität",
   "b.park": "Kleiner Park", "b.playground": "Spielplatz", "b.plaza": "Platz", "b.bigPark": "Stadtpark", "b.stadium": "Stadion",
   "b.busDepot": "Busdepot", "b.metro": "Metro-Station",
@@ -61,9 +61,9 @@ export const de: Record<string, string> = {
   "stat.seats": "Schüler", "stat.beds": "Patienten", "stat.upkeep": "Unterhalt", "stat.jobs": "Jobs",
 
   // ---- Infoansichten
-  "view.none": "Normal", "view.traffic": "Verkehr", "view.value": "Bodenwert", "view.pollution": "Verschmutzung", "view.noise": "Lärm",
+  "view.none": "Normal", "view.traffic": "Verkehr", "view.value": "Bodenwert", "view.pollution": "Ver\u00adschmutzung", "view.noise": "Lärm",
   "view.police": "Polizei", "view.fire": "Brandschutz", "view.health": "Gesundheit", "view.school": "Bildung", "view.charm": "Parks",
-  "view.soil": "Fruchtbarer Boden", "view.forest": "Wald", "view.ore": "Erz", "view.oil": "Öl", "view.flood": "Hochwassergefahr",
+  "view.soil": "Fruchtbarer Boden", "view.forest": "Wald", "view.ore": "Erz", "view.oil": "Öl", "view.flood": "Hochwasser\u00adgefahr",
 
   // ---- Hinweise unter den Werkzeugen
   "hint.roadStart": "Tippe dort, wo die Strasse beginnt. Sie rastet an anderen Strassen ein.", "hint.roadNext": "Tippe jetzt, wo sie endet.", "hint.roadBend": "Tippe dort, wo die Strasse abbiegt.",
@@ -125,7 +125,7 @@ export const de: Record<string, string> = {
   "exp.roads": "Strassen", "exp.loans": "Kredite", "exp.power": "Strom", "exp.water": "Wasser", "exp.garbage": "Müll", "exp.police": "Polizei", "exp.fire": "Feuerwehr",
   "exp.health": "Gesundheit", "exp.edu": "Schulen", "exp.parks": "Parks", "exp.transit": "Bus und Metro",
   "city.score": "Stadtpunkte", "city.scoreHow": "Einwohner × Zufriedenheit × Verkehr × Bildung", "city.scoreParts": "{pop} × {happy} × {traffic} × {school}",
-  "city.people": "Leute", "city.workers": "Arbeitende", "city.jobs": "Jobs", "city.unemployed": "Ohne Arbeit", "city.education": "Bildung",
+  "city.people": "Leute", "city.workers": "Arbeitende", "city.jobs": "Jobs", "city.unemployed": "Ohne Arbeit", "city.tourists": "Touristen am Tag", "city.education": "Bildung",
   "edu.0": "Keine Schule", "edu.1": "Grundschule", "edu.2": "Gymnasium", "edu.3": "Universität",
   "city.supply": "Versorgung", "city.power": "Strom", "city.water": "Wasser", "city.sewage": "Abwasser", "city.garbage": "Müll", "city.schools": "Schulplätze",
   "city.health": "Gesundheit", "city.cleanPower": "Saubere Energie", "city.history": "Einwohner im Lauf der Zeit", "city.map": "Karte", "city.seed": "Kartencode: {seed}",
@@ -141,8 +141,8 @@ export const de: Record<string, string> = {
   "insp.construction": "Im Bau", "insp.givenHighway": "Diese Autobahn war schon vor deiner Stadt da. Sie kann nicht geändert werden, aber du kannst Strassen an sie anschliessen.",
 
   // ---- Optionen
-  "opt.language": "Sprache", "opt.sound": "Soundeffekte", "opt.ambience": "Hintergrundgeräusche", "opt.quality": "Grafik", "opt.quality.low": "Schnell", "opt.quality.medium": "Ausgewogen",
-  "opt.quality.high": "Schön (mit Schatten)", "opt.dayNight": "Tag und Nacht", "opt.disasters": "Katastrophen", "opt.disastersChill": "Nie im Chill-Modus.",
+  "opt.language": "Sprache", "opt.sound": "Soundeffekte", "opt.ambience": "Hintergrundgeräusche", "opt.quality": "Grafik", "opt.quality.auto": "Automatisch", "opt.quality.low": "Einfach", "opt.quality.medium": "Schön", "opt.rumble": "Vibration",
+  "opt.quality.high": "Am feinsten", "opt.dayNight": "Tag und Nacht", "opt.disasters": "Katastrophen", "opt.disastersChill": "Nie im Chill-Modus.",
   "opt.advisor": "Berater", "opt.autosave": "Die Stadt wird jede Minute von selbst gespeichert.", "opt.cameraPad": "Kamera-Tasten",
 
   // ---- Menüs
@@ -155,8 +155,8 @@ export const de: Record<string, string> = {
 
   // ---- Berater
   "adv.name": "Berater",
-  "adv.start": "Willkommen im Rathaus! Eine Autobahn führt schon durchs Land. Wähle Strassen und zeichne eine Strasse, die an der Autobahn beginnt.",
-  "adv.zoneHomes": "Gute Strasse! Wähle jetzt Zonen und male Häuser daran. Die Leute bauen dort von selbst ihre Zuhause.",
+  "adv.start": "Willkommen im Rathaus! Eine Autobahn führt schon durchs Land. Öffne „Strassen“ und zeichne eine Strasse, die an der Autobahn beginnt.",
+  "adv.zoneHomes": "Gute Strasse! Öffne jetzt Zonen im Baumenü und male Häuser daran. Die Leute bauen dort von selbst ihre Zuhause.",
   "adv.zoneJobs": "Die Leute brauchen Arbeit und Läden. Male ein paar Läden und etwas abseits der Häuser Industrie: Fabriken rauchen.",
   "adv.power": "Die Gebäude haben keinen Strom. Baue ein Windrad oder ein Kohlekraftwerk neben eine Strasse. Der Strom läuft entlang der Strassen.",
   "adv.morePower": "Der Strom reicht nicht für alle. Baue mehr Kraftwerke.",
@@ -186,7 +186,7 @@ export const de: Record<string, string> = {
   "help.services": "Dienste", "help.services.t": "Schulen, Praxen, Polizei, Feuerwachen und Parks erreichen die Grundstücke um sich herum. Die Ansichten zeigen, wie weit.",
   "help.traffic": "Verkehr", "help.traffic.t": "Jedes Auto fährt von einem echten Zuhause zu einem echten Job oder Laden. Stau macht die Leute unglücklich und die Firmen ärmer. Alleen, mehr Verbindungen, Busse und die Metro helfen.",
   "help.money": "Geld", "help.money.t": "Steuern kommen von Leuten und Firmen; Strassen und Dienste kosten Unterhalt. Wird es knapp: Erhöhe die Steuern ein wenig, senke Budgets oder nimm einen Kredit.",
-  "help.modes": "Modi", "help.keys": "Tasten", "help.keys.t": "Leertaste: Pause · 1 2 3: Tempo · Esc: Abbrechen · B: Abreissen",
+  "help.modes": "Modi", "help.keys": "Tasten", "help.keys.t": "Leertaste: Pause · 1 2 3: Tempo · Enter: bauen, was auf ein Ja wartet · Esc: Abbrechen · B: Abreissen",
 
   // ---- Wahrzeichen
   "cat.landmarks": "Wahrzeichen",
@@ -214,9 +214,9 @@ export const de: Record<string, string> = {
   "goal.bus": "Eröffne eine Buslinie", "goal.pop3200": "Wachse auf {n} Einwohner", "goal.arena": "Bau die Arena", "goal.match": "Veranstalte dein erstes Spiel",
   "goal.tourists": "Begrüsse {n} Touristen", "goal.harbour": "Bau den Hafen", "goal.pop10k": "Wachse auf {n} Einwohner", "goal.stadium": "Bau das Stadion",
   "goal.crowd": "Volle Ränge: {n} Fans bei einem Spiel", "goal.tower": "Bau den Himmelsturm", "goal.airport": "Eröffne den Flughafen",
-  "goal.touristDay": "{n} Touristen an einem Tag", "goal.landmarks": "Hab alle {n} Wahrzeichen", "goal.pop50k": "Wachse auf {n} Einwohner",
+  "goal.touristDay": "{n} Touristen an einem Tag", "goal.landmarks": "Bau {n} Wahrzeichen", "goal.pop50k": "Wachse auf {n} Einwohner",
   "adv.goals": "Deine Stadt läuft! Tipp oben auf die Zielscheibe für Stadtziele: Jedes bringt eine Belohnung und führt dich zu Wahrzeichen.",
-  "adv.landmarks": "Wahrzeichen sind frei! Schau in die Werkzeugleiste: Ein Denkmal macht den Boden ringsum mehr wert und lockt Touristen an.",
+  "adv.landmarks": "Wahrzeichen sind frei! Öffne Wahrzeichen im Baumenü: Sie bringen Touristen, und der Boden ringsum wird mehr wert.",
 
   // ---- die geführte erste Stadt
   "guide.title": "Deine erste Stadt", "guide.step": "Schritt {n} von {all}", "guide.show": "Zeig mir wo", "guide.skip": "Anleitung überspringen",
@@ -232,7 +232,7 @@ export const de: Record<string, string> = {
   "guide.finished": "Deine erste Stadt steht! Als Nächstes kommen Stadtziele: Sie bringen Belohnungen und führen zu Wahrzeichen.",
 
   // ---- der Start und Städte auf Toki
-  "menu.start": "Los geht's", "menu.toki": "Städte auf Toki", "menu.publish": "Auf Toki veröffentlichen", "menu.keep": "Kopie behalten",
+  "menu.start": "Los geht's", "menu.startHint": "Eine kurze Tour durch deine erste Stadt", "menu.board": "Abfahrt", "menu.slots": "{n} von {of}", "lang.code": "de-CH", "menu.toki": "Städte auf Toki", "menu.publish": "Auf Toki veröffentlichen", "menu.keep": "Kopie behalten",
   "new.guide": "Anleitung", "new.guideOn": "Mit Anleitung", "new.guideOff": "Ohne Anleitung",
   "toki.new": "Neu", "toki.friends": "Freunde", "toki.mine": "Meine", "toki.visit": "Besuchen", "toki.report": "Melden", "toki.takeDown": "Entfernen",
   "toki.more": "Mehr zeigen", "toki.empty": "Hier gibt es noch keine Städte.", "toki.emptyMine": "Du hast noch keine Stadt veröffentlicht. Öffne eine deiner Städte und wähle im Menü Veröffentlichen.",
@@ -247,7 +247,45 @@ export const de: Record<string, string> = {
   "err.too_big": "Diese Stadt ist zu gross zum Veröffentlichen.", "err.limit": "Du hast heute schon viel veröffentlicht. Entferne eine Stadt oder versuch es morgen wieder.",
   "err.name": "Dieser Name ist nicht erlaubt. Bitte wähle einen anderen.", "err.gone": "Diese Stadt wurde entfernt.",
   "err.busy": "Toki ist gerade beschäftigt. Versuch es gleich nochmal.", "err.error": "Etwas ist schiefgegangen. Bitte versuch es nochmal.", "err.broken": "Diese Stadt konnte nicht geöffnet werden.",
-  "help.landmarks": "Wahrzeichen und Ziele", "help.landmarks.t": "Wachsende Städte schalten sechs Wahrzeichen frei, je eins: ein Denkmal, eine Arena, einen Hafen, ein Stadion, einen Himmelsturm und einen Flughafen. Sie bringen Touristen und Geld, machen den Boden mehr wert, und in Arena und Stadion gibt es Spiele, die die Strassen füllen. Die Stadtziele (die Zielscheibe oben) zeigen, was als Nächstes kommt.",
+  "help.landmarks": "Wahrzeichen und Ziele", "help.landmarks.t": "Wachsende Städte schalten zwölf Wahrzeichen frei, je eins: vom Rathaus und einem Denkmal bis zum Flughafen und einem Raumfahrtzentrum. Sie bringen Touristen und Geld und machen den Boden ringsum mehr wert; in Arena und Stadion gibt es Spiele und im Opernhaus Vorstellungen, die die Strassen füllen. Die Stadtziele (die Zielscheibe oben) zeigen, was als Nächstes ansteht.",
+
+  // ---- Blocktown 2
+  "ach.title": "Erfolg!", "ui.built": "Gebaut", "ui.done": "Fertig", "ui.swap": "Etwas anderes wählen", "ui.reverse": "Umdrehen", "ui.change": "Ändern",
+  "cath.roads": "Strassen zeichnen und später ändern", "cath.zones": "Zonen entlang der Strassen malen", "cath.power": "Strom fliesst entlang der Strassen", "cath.water": "Wasser und Abwasser fliessen entlang der Strassen",
+  "cath.services": "Sie erreichen die Grundstücke rundherum", "cath.edu": "Bessere Bildung, bessere Arbeit", "cath.parks": "Glücklichere Leute, wertvolleres Land", "cath.transit": "Weniger Autos auf den Strassen",
+  "cath.landmarks": "Je eines. Sie locken Besucher an, die Geld ausgeben", "cath.views": "Sieh, wie es der Stadt geht",
+  "tool.tunnel": "Tunnel", "tool.reverse": "Einbahn umdrehen", "tool.roundabout": "Kreisel", "tool.tramLine": "Tramlinie", "tool.street": "Ganze Strasse",
+  "tool.size0": "Klein", "tool.size1": "Mittel", "tool.size2": "Gross",
+  "td.roundabout": "Macht aus einer Kreuzung einen Kreisel: Der Verkehr rollt weiter, kein Warten an Ampeln.", "td.upgrade": "Mach aus einer Strasse eine andere Art.",
+  "td.reverse": "Lass eine Einbahnstrasse in die andere Richtung laufen.", "td.busLine": "Tippe auf Strassen, um Haltestellen zu setzen. Braucht ein Busdepot.", "td.tramLine": "Tippe auf Tramalleen, um Haltestellen zu setzen. Braucht ein Tramdepot.",
+  "td.metroLine": "Tippe die Metrostationen der Reihe nach an.",
+  "r.oneway": "Einbahn\u00adstrasse", "r.onewayAvenue": "Einbahnallee", "r.tramAvenue": "Tramallee", "r.ring": "Kreisel",
+  "rd.oneway": "Zwei Spuren in eine Richtung. Ideal für belebte Quartiere.", "rd.onewayAvenue": "Drei Spuren in eine Richtung für viel Verkehr.",
+  "rd.tramAvenue": "Vier Spuren mit Tramgleisen in der Mitte. Darauf fahren Trams.", "rd.ring": "Der Ring eines Kreisels.",
+  "b.tramDepot": "Tramdepot", "bd.tramDepot": "Nötig für Tramlinien. Jedes Depot hat Platz für 10 Trams.",
+  "b.cityHall": "Rathaus", "bd.cityHall": "Das Herz der Stadt: Alle Steuern bringen 5 % mehr, und die Leute sind etwas glücklicher.",
+  "b.ferris": "Riesenrad\u00adpark", "bd.ferris": "Ein Riesenrad, ein Karussell und Essensstände. Viele Besucher und glückliche Nachbarn.",
+  "b.tvTower": "Fernsehturm", "bd.tvTower": "Von überall zu sehen. Hebt den Wert des Landes weit herum.",
+  "b.cathedral": "Kathedrale", "bd.cathedral": "Schön und friedlich. Lockt viele Besucher an und macht die ganze Stadt glücklicher.",
+  "b.opera": "Opernhaus", "bd.opera": "Ein Abend im Ausgang für die ganze Stadt: glücklichere Leute und viele Besucher.",
+  "b.space": "Raumfahrt\u00adzentrum", "bd.space": "Raketen! Bildet aus wie eine Universität und lockt Besucher aus aller Welt an.",
+  "hint.roadDraft": "{len} m. Zieh an den Griffen, um sie zu verschieben oder zu biegen.", "hint.tunnelStart": "Tippe, wo der Tunnel beginnt. Er führt gerade unter Hügeln durch.",
+  "hint.reverse": "Tippe auf eine Einbahnstrasse, um sie umzudrehen.", "hint.reverseThis": "Diese Strasse umdrehen?", "hint.roundabout": "Tippe auf eine Kreuzung von drei oder mehr Strassen.",
+  "hint.roundaboutHere": "Hier einen Kreisel?", "hint.zoneStreet": "Tippe auf eine Strasse, um beide Seiten zu zonen.", "hint.tram": "Tippe auf Tramalleen, um Haltestellen zu setzen (bisher {n}).",
+  "why.noTunnel": "Da ist kein Hügel zum Durchqueren", "why.ringSpokes": "Braucht eine Kreuzung von 3 bis 6 Strassen",
+  "why.tramDepot": "Bau zuerst ein Tramdepot", "why.trams": "Keine freien Trams: Bau ein weiteres Tramdepot", "why.tracks": "Jede Haltestelle muss an einer Tramallee liegen",
+  "why.needTracks": "Tippe auf eine Tramallee", "why.notOneWay": "Das ist keine Einbahnstrasse",
+  "feat.roundabout": "Kreisel", "feat.tram": "Trams", "feat.tunnel": "Tunnel",
+  "insp.oneway": "Einbahn", "insp.tunnel": "Tunnel",
+  "transit.tram": "Tramlinie {n}", "transit.busesShort": "Busse", "transit.tramsShort": "Trams", "panel.transitShort": "ÖV",
+  "ms.popup": "Deine Stadt ist gewachsen!", "ms.now": "Jetzt: {name}", "ms.newThings": "Neu zum Bauen:", "ms.great": "Super!",
+  "opt.general": "Allgemein", "opt.graphics": "Grafik", "opt.game": "Spiel", "opt.saver": "Akku sparen", "opt.saverNote": "Höchstens 30 Bilder pro Sekunde und einfachere Grafik. Kühleres Handy, längerer Akku.",
+  "adv.traffic2": "Der Verkehr staut sich. Versuch es mit einem Kreisel an einer belebten Kreuzung, mit Einbahnstrassen, Alleen oder einer Buslinie.",
+  "help.build": "Bauen", "help.build.touch": "Wähle, was du bauen willst: im Regal unten, auf dem Handy mit dem runden Bauknopf. Ein Tippen auf die Karte zeigt, wo es hinkommt: Zieh an den Griffen oder am Gebäude, dann tippe auf das Häkchen.",
+  "help.build.mouse": "Wähle im Regal unten, was du bauen willst. Klicke auf die Karte, um es zu bauen; Rechtsklick oder Esc geht einen Schritt zurück.",
+  "note.show": "Premiere {name}! {n} Gäste sind unterwegs.", "note.showOver": "Die Vorstellung {name} ist vorbei: {n} Gäste, {money} aus Tickets. Die Stadt ist bester Laune.",
+  "note.showOverChill": "Die Vorstellung {name} ist vorbei: {n} Gäste. Die Stadt ist bester Laune.", "lm.at.opera": "im Opernhaus",
+  "lm.nextShow": "Nächste Vorstellung: Tag {day}, {hour}:00 Uhr", "lm.showNow": "Jetzt läuft eine Vorstellung: {n} Gäste", "lm.shows": "Vorstellungen",
   "offer.title": "Neu: eine geführte erste Stadt", "offer.text": "Probierst du sie aus? Eine kurze Tour mit einer Belohnung für jeden Schritt. Deine Städte bleiben, wie sie sind.",
   "offer.try": "Ausprobieren", "offer.no": "Nein danke",
 };

@@ -23,6 +23,8 @@ export class GuideCard {
   private markKey = "";
   private power: Box | null = null;
   private side: { ax: number; az: number; bx: number; bz: number } | null = null;
+  /** Where the camera was sent the last time the guide looked at its marks. */
+  private looked: { x: number; z: number; dist: number } | null = null;
 
   /** A finger or button is down: changing the tool now would turn the end of a drag into something else. */
   private pressed = false;
@@ -101,7 +103,11 @@ export class GuideCard {
     else if (p) pts.push({ x: p.ax, z: p.az }, { x: p.bx, z: p.bz });
     if (!pts.length) return;
     const { top, bottom, left, right } = this.ui.freeArea();
-    view.fit(pts, top + 24, bottom + 24, left ? left + 16 : 0, right ? right + 16 : 0);
+    // On a short screen (a phone on its side, Toki's small box) the strip of map left between the bars is narrow:
+    // keep smaller margins, or the marks would be pushed under the bars.
+    const m = innerHeight < 480 ? 10 : 34;
+    view.fit(pts, top + m + 6, bottom + m, left ? left + m : 0, right ? right + m : 0);
+    this.looked = { x: view.goal.x, z: view.goal.z, dist: view.goal.dist };
   }
 
   /** Looks at the current step again (once the interface is on screen and its size is known). */
@@ -134,7 +140,13 @@ export class GuideCard {
     this.el.className = "guide done";
     this.ui.bump("money");
     clearTimeout(this.timer);
-    this.timer = window.setTimeout(() => this.draw(), 1750);
+    this.timer = window.setTimeout(() => {
+      this.draw();
+      // The next step looked at its marks while the short "done" card was up; the step's card is taller (on a
+      // small screen that matters), so look again, unless the player has moved the camera since.
+      const step = guideStep(this.ui.city), g = this.ui.game.view.goal, l = this.looked;
+      if (step && (step === "power" || step === "street") && l && Math.hypot(g.x - l.x, g.z - l.z) < 1 && Math.abs(g.dist - l.dist) < 1) this.look(step);
+    }, 1750);
   }
 
   private draw() {
@@ -171,7 +183,7 @@ export class GuideCard {
         h("button", { class: "x", title: t("guide.skip"), "aria-label": t("guide.skip"), onclick: () => this.skip() }, icon("x"))),
       h("p", null, t("guide." + step, { n: 120 })),
       PARTIAL.includes(step) ? h("div", { class: "track" }, this.bar) : null,
-      h("div", { class: "g-row" }, h("button", { class: "primary", onclick: () => { this.ui.game.sound("click"); this.choose(step); this.look(step); } }, icon("pin"), t("guide.show"))));
+      h("div", { class: "g-row" }, h("button", { class: "primary", title: t("guide.show"), "aria-label": t("guide.show"), onclick: () => { this.ui.game.sound("click"); this.choose(step); this.look(step); } }, icon("pin"), h("span", null, t("guide.show")))));
     this.bar.style.width = Math.round(guideProgress(city, step) * 100) + "%";
     this.ui.guideChanged();
   }

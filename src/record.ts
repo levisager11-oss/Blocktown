@@ -208,7 +208,7 @@ export function startRecording() {
 
   let last = performance.now();
   const loop = (now: number) => {
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     if (rec.ready) {
       t += dt;

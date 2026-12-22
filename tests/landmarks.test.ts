@@ -61,9 +61,28 @@ describe("landmarks", () => {
     expect(city.count.cheer).toBeGreaterThan(0.3);
   });
 
+  it("the opera plays its shows even when the arena and the stadium hold matches", () => {
+    const { city, origin } = town();
+    for (const k of [Kind.Arena, Kind.Stadium, Kind.Opera]) expect(placeNear(city, k, origin.x, origin.z)).toBe(true);
+    const notes: string[] = [];
+    for (let h = 0; h < 24 * 6; h++) {
+      run(city, 1 / 24);
+      while (city.notices.length) notes.push(city.notices.shift()!.key);
+    }
+    expect(city.count.shows ?? 0).toBeGreaterThanOrEqual(2);
+    expect(city.count.matches ?? 0).toBeGreaterThanOrEqual(2);
+    expect(notes).toContain("note.show");
+  });
+
   it("all have names, pictures and a place in the toolbar order", () => {
-    expect(LANDMARKS.map((l) => l.key).sort()).toEqual(["airport", "arena", "harbour", "monument", "skyTower", "stadium"]);
+    expect(LANDMARKS.map((l) => l.key).sort()).toEqual(["airport", "arena", "cathedral", "cityHall", "ferris", "harbour", "monument", "opera", "skyTower", "space", "stadium", "tvTower"]);
     for (const l of LANDMARKS) expect(l.tourists).toBeGreaterThan(0);
+  });
+
+  it("keeps the numbers that saves from 2.0 use for the first six landmarks", () => {
+    // Players' saves store these numbers: changing one would turn a building into another.
+    const byKey = Object.fromEntries(LANDMARKS.map((l) => [l.key, l.kind as number]));
+    expect(byKey).toMatchObject({ stadium: 59, arena: 62, monument: 63, skyTower: 64, harbour: 65, airport: 66 });
   });
 
   it("an airport fits beside a long avenue", () => {

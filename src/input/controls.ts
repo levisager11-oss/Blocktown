@@ -16,6 +16,8 @@ export class Controls {
   private keys = new Set<string>();
   private pinch = { dist: 0, angle: 0, cx: 0, cy: 0 };
   private button = 0;
+  /** How fast the land was moving when it was let go (pixels a second): it glides to a stop. */
+  private glide = { x: 0, y: 0, at: 0 };
 
   constructor(readonly view: View, readonly tools: Tools, readonly unlockSound: () => void) {
     const c = view.canvas;
@@ -32,6 +34,7 @@ export class Controls {
 
   private down(e: PointerEvent) {
     this.unlockSound();
+    this.glide.x = this.glide.y = 0;
     const c = this.view.canvas;
     try { c.setPointerCapture(e.pointerId); } catch { /* fine */ }
     this.fingers.push({ id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
@@ -97,6 +100,9 @@ export class Controls {
       this.tools.drag(e.clientX, e.clientY, touch);
     } else if (this.mode === "pan" && this.moved) {
       this.panBy(dx, dy);
+      const now = performance.now(), dt = Math.max(0.004, (now - this.glide.at) / 1000), k = Math.min(1, dt * 14);
+      if (dt > 0.12) this.glide.x = this.glide.y = 0;
+      this.glide.x += (dx / dt - this.glide.x) * k; this.glide.y += (dy / dt - this.glide.y) * k; this.glide.at = now;
     } else if (this.mode === "orbit") {
       g.yaw -= dx * 0.006;
       g.pitch += dy * 0.005;
@@ -114,6 +120,8 @@ export class Controls {
     }
     const mode = this.mode;
     this.mode = "none";
+    // Held still before letting go: the land stays where it is.
+    if (mode !== "pan" || performance.now() - this.glide.at > 70) this.glide.x = this.glide.y = 0;
     if (cancelled) return;
     if (mode === "orbit") { if (!this.moved) this.tools.cancel(); return; }
     if (this.button === 1) return;
@@ -149,6 +157,12 @@ export class Controls {
 
   /** Keys held down move the camera a bit every frame. */
   frame(dt: number) {
+    const G = this.glide;
+    if (this.mode === "none" && (G.x || G.y)) {
+      this.panBy(G.x * dt, G.y * dt);
+      const k = Math.exp(-dt * 5.5); G.x *= k; G.y *= k;
+      if (Math.abs(G.x) + Math.abs(G.y) < 8 || this.view.calm) G.x = G.y = 0;
+    }
     if (this.blocked || !this.keys.size) return;
     const g = this.view.goal, K = this.keys;
     const sp = 640 * dt;
